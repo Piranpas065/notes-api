@@ -39,7 +39,24 @@ const notes: Note[] = [
 ];
 
 router.get("/", (req, res) => {
-  res.status(200).json(notes);
+  console.log("query:", req.query);
+  const { search, tag } = req.query;
+  let result = notes;
+
+  if (typeof search === "string") {
+    result = result.filter(
+      (n) =>
+        n.title.toLowerCase().includes(search.toLowerCase()) ||
+        n.content.toLowerCase().includes(search.toLowerCase()),
+    );
+  }
+
+  console.log("tag filter running:", tag);
+  if (typeof tag === "string") {
+    result = result.filter((n) => n.tags.includes(tag));
+  }
+
+  res.status(200).json(result);
 });
 
 router.get("/:id", (req, res) => {
@@ -81,7 +98,7 @@ router.post("/", (req, res) => {
 
 router.put("/:id", (req, res) => {
   const note = notes.find((n) => n.id === req.params.id);
-  
+
   const now = new Date().toISOString();
 
   if (!note) {
@@ -100,7 +117,7 @@ router.put("/:id", (req, res) => {
 router.delete("/:id", (req, res) => {
   const noteIndex = notes.findIndex((n) => n.id === req.params.id);
 
-  if  (noteIndex === -1) {
+  if (noteIndex === -1) {
     return res.status(404).json({ error: "Note is not found" });
   }
 
