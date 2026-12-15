@@ -4,15 +4,13 @@ import express from 'express';
 const app = express();
 const PORT = 3000;
 
-app.get("/health", (req, res) => {
-    res.status(200).json({ status: "ok" });
-});
+type Note = {
+  id: string;
+  title: string;
+  content: string;
+};
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port http://localhost:${PORT}`);
-});
-
-const notes = [
+const notes: Note[] = [ 
     {
         id: "1",
         title: "Note 1",
@@ -30,6 +28,19 @@ const notes = [
     }
 ];
 
+
+
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.get("/notes", (req, res) => {
     res.status(200).json(notes);
 });
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port http://localhost:${PORT}`);
+});
+
+
