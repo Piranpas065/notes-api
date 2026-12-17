@@ -28,3 +28,18 @@ Controller	req, res handle panradhu
 Service	Actual data logic (req/res theriyaadhu)
 Separation of concerns	Ovvoru file-kum oru velai
 .env	Secrets/settings file, GitHub-ku poga koodaadhu
+
+## Week 14 Day 1: REST design + versioning
+REST API	URL resource-a sollum, method action-a sollum nu oru design style	DELETE /notes/5 ✅, /deleteNote?id=5 ❌
+Resource naming	URL-la plural nouns, verbs illa	/notes ✅, /getNotes ❌
+Nested resource	Oru resource-kulla innoru resource	/notes/5/comments (note 5-oda comments)
+API versioning	Periya changes varumbodhu pazhaya apps break aagaama irukka version number	/api/v1/notes → apram /api/v2/notes (pazhaya mobile app v1-la safe)
+PUT	Full object-a replace panradhu, ellaa fields-um venum	PUT { title } mattum anuppunaa → 400 "Content is required"
+PATCH	Partial update, maathura fields mattum	PATCH { title } → tags, content apdiye irukkum (?? magic)
+Idempotent	Same request evlo thadava anuppinaalum final result same	DELETE 5 thadava = 1 note delete. POST 5 thadava = 5 notes 😅
+Safe method	Server data-va maathaadha method	GET (padikkum mattum, edhuvum maathaadhu)
+Response envelope	Ellaa responses-kum oru same wrapper format	{ success: true, data: {...} } (letter-ku envelope maadhiri ✉️)
+
+?? (nullish coalescing)	null/undefined-na mattum fallback	"" ?? "Old" → "", undefined ?? "Old" → "Old"
+|| (OR)	Falsy (0, "", false, null, undefined)-na fallback	"" || "Old" → "Old" (PATCH-ku thappu!)
+Mass assignment	User anuppura extra fields direct ah save aagura bug	{ "id": "hack" } → destructure panni block pannom 🔒

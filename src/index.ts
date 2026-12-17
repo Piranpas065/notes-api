@@ -16,7 +16,7 @@ app.use(cors());
 
 app.use(logger);
 
-app.use("/notes", notesRouter);
+app.use("/api/v1/notes", notesRouter);
 
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });

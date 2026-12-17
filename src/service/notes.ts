@@ -39,7 +39,6 @@ export function findAllNotes(search?: string, tag?: string): Note[] {
     );
   }
 
-  console.log("tag filter running:", tag);
 
   if (typeof tag === "string") {
     result = result.filter((n) => n.tags.includes(tag));
@@ -75,9 +74,9 @@ export function createNote(data :{
 
 
 export function updateNote(id: string, data: { 
-  title?: string;
-  tags?: string[];
-  content?: string;
+  title: string;
+  tags: string[];
+  content: string;
 }): Note | undefined {
   const index = notes.findIndex((n) => n.id === id);
   const existing = notes[index];
@@ -85,9 +84,9 @@ export function updateNote(id: string, data: {
   const now = new Date().toISOString();
   const updatedNote: Note = {
     ...existing,
-    title: data.title ?? existing.title,
-    tags: data.tags ?? existing.tags,
-    content: data.content ?? existing.content,
+    title: data.title,
+    tags: data.tags ,
+    content: data.content,
     updatedAt: now,
   };
 
@@ -95,6 +94,26 @@ export function updateNote(id: string, data: {
   return updatedNote;
 }
 
+export function patchNote(id: string, data: {
+  title?: string;
+  tags?: string[];
+  content?: string;
+}): Note | undefined {
+  const index = notes.findIndex((n) => n.id === id);
+  const existing = notes[index];
+  if (!existing) return undefined;
+  const now = new Date().toISOString();
+  const patchedNote: Note = {
+    ...existing,
+    title: data.title ?? existing.title,
+    tags: data.tags ?? existing.tags,
+    content: data.content ?? existing.content,
+    updatedAt: now,
+  };
+
+  notes[index] = patchedNote;
+  return patchedNote;
+}
 
 export function deleteNote(id: string): boolean {
   const index = notes.findIndex((n) => n.id === id);
