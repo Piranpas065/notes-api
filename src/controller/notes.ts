@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as notesService from "../service/notes.js";
 import { sendSuccess } from "../utils/response.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 export function getNotes(req: Request, res: Response) {
   const { search, tag } = req.query;
@@ -14,7 +15,7 @@ export function getNotes(req: Request, res: Response) {
 export function getNoteById(req: Request<{ id: string }>, res: Response) {
   const note = notesService.findNoteById(req.params.id);
   if (!note) {
-    return res.status(404).json({ error: "Note is not found" });
+    throw new NotFoundError("Note not found");
   }
   sendSuccess(res, note, 200);
 }
@@ -36,7 +37,7 @@ export function updateNote(req: Request<{ id: string }>, res: Response) {
     content,
   });
   if (!updatedNote) {
-    return res.status(404).json({ error: "Note is not found" });
+    throw new NotFoundError("Note not found");
   }
   sendSuccess(res, updatedNote, 200);
 }
@@ -49,7 +50,7 @@ export function patchNote(req: Request<{ id: string }>, res: Response) {
     content,
   });
   if (!patchedNote) {
-    return res.status(404).json({ error: "Note is not found" });
+    throw new NotFoundError("Note not found");
   }
   sendSuccess(res, patchedNote, 200);
 }
@@ -58,7 +59,7 @@ export function deleteNote(req: Request<{ id: string }>, res: Response) {
   const deleted = notesService.deleteNote(req.params.id);
 
   if (!deleted) {
-    return res.status(404).json({ error: "Note is not found" });
+   throw new NotFoundError("Note not found");
   }
 
   res.status(204).send();

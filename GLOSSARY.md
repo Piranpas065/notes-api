@@ -54,3 +54,14 @@ Never trust the client	Frontend validation-a Postman vachu bypass pannalaam, bac
 Mass assignment	User anuppura extra fields direct ah save aagura security bug	isAdmin: true → Zod strip panniduchu 🔒
 400 Bad Request	Client thappana data anuppunaa	title "ab" → 400
 formErrors vs fieldErrors	Full object error vs field-wise errors	Body illa → formErrors, title short → fieldErrors.title
+
+## Week 14 Day 3: Central error handling
+Error handling	Error vandhaa app crash aagaama proper response anuppuradhu	404 + "Note not found"
+Central error handler	Ellaa errors-um oru edathula handle aagum	errorHandler.ts
+Error middleware	4 parameters (err, req, res, next) irukkura special middleware	3 params irundhaa Express adha error handler ah paakkaadhu
+Custom error class	Own error type with status code	class NotFoundError extends AppError
+Operational error	User/input-naala varra expected error	Note illa, title "ab"
+Programmer error	Code bug	undefined.title → 500
+asyncHandler	Async errors-a catch panni next(err)-ku anuppura wrapper	Express 4-ku venum, Express 5 automatic
+Stack trace	Error enga vandhuchu nu kaattura code lines list	Terminal-la mattum, user-ku illa 🔒
+Throw	Error-a create panni mela anuppuradhu	throw new NotFoundError("Note not found")
