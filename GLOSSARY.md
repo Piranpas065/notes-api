@@ -43,3 +43,14 @@ Response envelope	Ellaa responses-kum oru same wrapper format	{ success: true, d
 ?? (nullish coalescing)	null/undefined-na mattum fallback	"" ?? "Old" → "", undefined ?? "Old" → "Old"
 || (OR)	Falsy (0, "", false, null, undefined)-na fallback	"" || "Old" → "Old" (PATCH-ku thappu!)
 Mass assignment	User anuppura extra fields direct ah save aagura bug	{ "id": "hack" } → destructure panni block pannom 🔒
+
+## Week 14 Day 2: Zod validation
+Validation	Varra data correct format-la irukka nu check panradhu	title 3+ chars, tags array
+Schema	Data epdi irukkanum nu rules	z.object({ title: z.string().min(3) })
+Zod	TypeScript-friendly validation library	npm install zod
+safeParse	Validate pannum, throw pannaama { success, data/error } tharum	parse() fail aanaa throw 💥, safeParse() result tharum
+.partial()	Schema-la ellaa fields-ayum optional aakkum	patchNoteSchema = createNoteSchema.partial()
+Never trust the client	Frontend validation-a Postman vachu bypass pannalaam, backend-la kandippa check	Thunder Client-la title: 123 anuppinom
+Mass assignment	User anuppura extra fields direct ah save aagura security bug	isAdmin: true → Zod strip panniduchu 🔒
+400 Bad Request	Client thappana data anuppunaa	title "ab" → 400
+formErrors vs fieldErrors	Full object error vs field-wise errors	Body illa → formErrors, title short → fieldErrors.title

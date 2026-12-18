@@ -20,34 +20,15 @@ export function getNoteById(req: Request<{ id: string }>, res: Response) {
 }
 
 export function createNote(req: Request, res: Response) {
-  const { title, tags, content } = req.body ?? {};
+  const { title, tags, content } = req.body;
 
-  if (!title) {
-    return res.status(400).json({ error: "Title is required" });
-  }
-  if (!content) {
-    return res.status(400).json({ error: "Content is required" });
-  }
-  if (!tags || !Array.isArray(tags)) {
-    return res.status(400).json({ error: "Tags must be an array" });
-  }
   const newNote = notesService.createNote({ title, tags, content });
 
   sendSuccess(res, newNote, 201);
 }
 
 export function updateNote(req: Request<{ id: string }>, res: Response) {
-  const { title, tags, content } = req.body ?? {};
-
-  if (!title) {
-    return res.status(400).json({ error: "Title is required" });
-  }
-  if (!content) {
-    return res.status(400).json({ error: "Content is required" });
-  }
-  if (!tags || !Array.isArray(tags)) {
-    return res.status(400).json({ error: "Tags must be an array" });
-  }
+  const { title, tags, content } = req.body;
 
   const updatedNote = notesService.updateNote(req.params.id, {
     title,
@@ -61,7 +42,7 @@ export function updateNote(req: Request<{ id: string }>, res: Response) {
 }
 
 export function patchNote(req: Request<{ id: string }>, res: Response) {
-  const { title, tags, content } = req.body ?? {};
+  const { title, tags, content } = req.body;
   const patchedNote = notesService.patchNote(req.params.id, {
     title,
     tags,
