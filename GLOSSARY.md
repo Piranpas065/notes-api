@@ -28,3 +28,40 @@ Controller	req, res handle panradhu
 Service	Actual data logic (req/res theriyaadhu)
 Separation of concerns	Ovvoru file-kum oru velai
 .env	Secrets/settings file, GitHub-ku poga koodaadhu
+
+## Week 14 Day 1: REST design + versioning
+REST API	URL resource-a sollum, method action-a sollum nu oru design style	DELETE /notes/5 ✅, /deleteNote?id=5 ❌
+Resource naming	URL-la plural nouns, verbs illa	/notes ✅, /getNotes ❌
+Nested resource	Oru resource-kulla innoru resource	/notes/5/comments (note 5-oda comments)
+API versioning	Periya changes varumbodhu pazhaya apps break aagaama irukka version number	/api/v1/notes → apram /api/v2/notes (pazhaya mobile app v1-la safe)
+PUT	Full object-a replace panradhu, ellaa fields-um venum	PUT { title } mattum anuppunaa → 400 "Content is required"
+PATCH	Partial update, maathura fields mattum	PATCH { title } → tags, content apdiye irukkum (?? magic)
+Idempotent	Same request evlo thadava anuppinaalum final result same	DELETE 5 thadava = 1 note delete. POST 5 thadava = 5 notes 😅
+Safe method	Server data-va maathaadha method	GET (padikkum mattum, edhuvum maathaadhu)
+Response envelope	Ellaa responses-kum oru same wrapper format	{ success: true, data: {...} } (letter-ku envelope maadhiri ✉️)
+
+?? (nullish coalescing)	null/undefined-na mattum fallback	"" ?? "Old" → "", undefined ?? "Old" → "Old"
+|| (OR)	Falsy (0, "", false, null, undefined)-na fallback	"" || "Old" → "Old" (PATCH-ku thappu!)
+Mass assignment	User anuppura extra fields direct ah save aagura bug	{ "id": "hack" } → destructure panni block pannom 🔒
+
+## Week 14 Day 2: Zod validation
+Validation	Varra data correct format-la irukka nu check panradhu	title 3+ chars, tags array
+Schema	Data epdi irukkanum nu rules	z.object({ title: z.string().min(3) })
+Zod	TypeScript-friendly validation library	npm install zod
+safeParse	Validate pannum, throw pannaama { success, data/error } tharum	parse() fail aanaa throw 💥, safeParse() result tharum
+.partial()	Schema-la ellaa fields-ayum optional aakkum	patchNoteSchema = createNoteSchema.partial()
+Never trust the client	Frontend validation-a Postman vachu bypass pannalaam, backend-la kandippa check	Thunder Client-la title: 123 anuppinom
+Mass assignment	User anuppura extra fields direct ah save aagura security bug	isAdmin: true → Zod strip panniduchu 🔒
+400 Bad Request	Client thappana data anuppunaa	title "ab" → 400
+formErrors vs fieldErrors	Full object error vs field-wise errors	Body illa → formErrors, title short → fieldErrors.title
+
+## Week 14 Day 3: Central error handling
+Error handling	Error vandhaa app crash aagaama proper response anuppuradhu	404 + "Note not found"
+Central error handler	Ellaa errors-um oru edathula handle aagum	errorHandler.ts
+Error middleware	4 parameters (err, req, res, next) irukkura special middleware	3 params irundhaa Express adha error handler ah paakkaadhu
+Custom error class	Own error type with status code	class NotFoundError extends AppError
+Operational error	User/input-naala varra expected error	Note illa, title "ab"
+Programmer error	Code bug	undefined.title → 500
+asyncHandler	Async errors-a catch panni next(err)-ku anuppura wrapper	Express 4-ku venum, Express 5 automatic
+Stack trace	Error enga vandhuchu nu kaattura code lines list	Terminal-la mattum, user-ku illa 🔒
+Throw	Error-a create panni mela anuppuradhu	throw new NotFoundError("Note not found")
