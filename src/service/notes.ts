@@ -1,37 +1,17 @@
 import type { Note } from "../types.js";
+import type { ListNotesQuery } from "../schemas/notes.js";
+import { seedNotes } from "../data/seedNotes.js";
 
 
-const notes: Note[] = [
-  {
-    id: "1",
-    title: "Note 1",
-    tags: ["tag1", "tag2"],
-    createdAt: "2023-01-01",
-    updatedAt: "2023-01-01",
-    content: "This is the content of Note 1",
-  },
-  {
-    id: "2",
-    title: "Note 2",
-    tags: ["tag3", "tag4"],
-    createdAt: "2023-01-02",
-    updatedAt: "2023-01-02",
-    content: "This is the content of Note 2",
-  },
-  {
-    id: "3",
-    title: "Note 3",
-    tags: ["tag5", "tag6"],
-    createdAt: "2023-01-03",
-    updatedAt: "2023-01-03",
-    content: "This is the content of Note 3",
-  },
-];
+const notes: Note[] = [...seedNotes];
 
-export function findAllNotes(search?: string, tag?: string): Note[] {
-  let result = notes;
+export function findAllNotes(query: ListNotesQuery): { items: Note[]; total: number } {
+  const { search, tag, page, limit, sort } = query;
 
-  if (typeof search === "string") {
+  let result = [...notes];
+
+  // 1. Filter
+  if (typeof search === "string" && search.trim()) {
     result = result.filter(
       (n) =>
         n.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -39,14 +19,26 @@ export function findAllNotes(search?: string, tag?: string): Note[] {
     );
   }
 
-
-  if (typeof tag === "string") {
+  if (typeof tag === "string" && tag.trim()) {
     result = result.filter((n) => n.tags.includes(tag));
   }
 
-  return result;
-}
+  const total = result.length;
 
+  // "-title" → descending by title, "title" → ascending by title
+  const descending = sort.startsWith("-");
+  const field = sort === "title" || sort === "-title" ? "title" : "createdAt";
+
+  result.sort((a, b) => {
+    const order = a[field].localeCompare(b[field]);
+    return descending ? -order : order;
+  });
+
+  const start = (page - 1) * limit;
+  const items = result.slice(start, start + limit);
+
+  return { items, total };
+}
 
 export function findNoteById(id: string): Note | undefined {
   return notes.find((n) => n.id === id);

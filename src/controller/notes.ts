@@ -1,15 +1,23 @@
 import type { Request, Response } from "express";
+import type { ListNotesQuery } from "../schemas/notes.js";
 import * as notesService from "../service/notes.js";
 import { sendSuccess } from "../utils/response.js";
 import { NotFoundError } from "../errors/AppError.js";
 
 export function getNotes(req: Request, res: Response) {
-  const { search, tag } = req.query;
-  const notes = notesService.findAllNotes(
-    typeof search === "string" ? search : undefined,
-    typeof tag === "string" ? tag : undefined,
-  );
-  sendSuccess(res, notes, 200);
+  const query = res.locals.query as ListNotesQuery;
+  const { page, limit } = query;
+
+  const { items, total } = notesService.findAllNotes(query);
+
+  const totalPages = Math.ceil(total / limit);
+
+  sendSuccess(res, items, 200, {
+    page,
+    limit,
+    total,
+    totalPages,
+  });
 }
 
 export function getNoteById(req: Request<{ id: string }>, res: Response) {

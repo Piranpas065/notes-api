@@ -65,3 +65,15 @@ Programmer error	Code bug	undefined.title → 500
 asyncHandler	Async errors-a catch panni next(err)-ku anuppura wrapper	Express 4-ku venum, Express 5 automatic
 Stack trace	Error enga vandhuchu nu kaattura code lines list	Terminal-la mattum, user-ku illa 🔒
 Throw	Error-a create panni mela anuppuradhu	throw new NotFoundError("Note not found")
+
+## Week 14 Day 4: Pagination, filtering, sorting, search
+Pagination	Big data-va pages ah split panradhu	50 notes, 10 per page = 5 pages
+Offset pagination	page + limit vachu skip panradhu	?page=3&limit=10 → 20 skip
+Cursor pagination	Last item ID vachu adutha set edukkradhu	?after=abc123, infinite scroll-ku
+Limit	Oru page-la evlo items	Default 10, max 100
+Filtering	Condition match aagura items mattum	?tag=work → 16 notes
+Sorting	Order-la arrange panradhu	?sort=-title → Z to A (- = descending)
+Search	Text match	?search=react → title or content-la "react"
+Query params	URL-la ? kku apram irukkura values, ellaam string	?page=2 → "2", z.coerce.number() number aakkum
+Meta	Data-vai patthi extra info	{ page, limit, total, totalPages }
+Seed data	Testing-ku sample data	seedNotes.ts, 50 notes

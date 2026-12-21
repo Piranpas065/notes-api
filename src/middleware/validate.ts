@@ -15,3 +15,18 @@ export const validate =
     req.body = result.data;
     next();
   };
+
+export const validateQuery =
+  (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      const { formErrors, fieldErrors } = z.flattenError(result.error);
+      throw new ValidationError("Invalid query parameters", {
+        formErrors,
+        fieldErrors,
+      });
+    }
+    // req.query is read-only in Express 5
+    res.locals.query = result.data;
+    next();
+  };
