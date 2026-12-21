@@ -3,7 +3,7 @@ import express from 'express';
 import notesRouter from './routes/notes.js';
 import cors from 'cors';
 import { logger } from "./middleware/logger.js";
-import { errorHandler } from "../src/middleware/errorhandler.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 import { NotFoundError } from "./errors/AppError.js";
 
 const app = express();

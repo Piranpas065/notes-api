@@ -9,3 +9,13 @@ export const createNoteSchema = z.object({
 export const updateNoteSchema = createNoteSchema;
 
 export const patchNoteSchema =  createNoteSchema.partial();
+
+export const listNotesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  search: z.string().trim().optional(),
+  tag: z.string().trim().optional(),
+  sort: z.enum(["createdAt", "-createdAt", "title", "-title"]).default("-createdAt")
+});
+
+export type ListNotesQuery = z.infer<typeof listNotesQuerySchema>;
