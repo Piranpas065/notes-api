@@ -5,6 +5,8 @@ import cors from 'cors';
 import { logger } from "./middleware/logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { NotFoundError } from "./errors/AppError.js";
+import swaggerUi from "swagger-ui-express";
+import { openapiSpec } from "./docs/openapi.js";
 
 const app = express();
  
@@ -21,6 +23,9 @@ app.use("/api/v1/notes", notesRouter);
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });
 });
+
+app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec));
+
 
 app.use((req, res) => {
   throw new NotFoundError("Route not found");

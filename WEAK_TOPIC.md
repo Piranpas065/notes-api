@@ -38,3 +38,20 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
 - [ ] **Error handler kadaisi block-la yen condition illa?**
   - `throw "oops"` maari `Error` illaadha values-um varalaam
   - Condition irundhaa response pogaadhu, request hang aagum
+
+## Week 14 revision test (Dec 22): 82/100
+
+- [ ] **Offset vs cursor: endha pagination-la page 50-ku jump panna mudiyaadhu?**
+  - **Cursor**-la mudiyaadhu (adutha / munnaadi mattum). Offset-la `?page=50` direct ah pogalaam
+  - Test-la idhai reverse ah sonnen
+
+- [ ] **`validateQuery` yen `res.locals`-la save pannudhu?**
+  - Express 5-la `req.query` read-only getter. `req.query = ...` error kudukkum
+  - Adhanala validated data-va `res.locals.query`-la vachu controller-la edukkurom
+
+- [ ] **Idempotent methods full list**
+  - GET, PUT, DELETE, **HEAD, OPTIONS**. PATCH usually, POST illa
+
+- [ ] **Status codes-ku example sollanum, meaning mattum podhaadhu**
+  - `401` token illa, `403` permission illa, `404` `GET /notes/999`, `409` duplicate email
+  - API-la `404` = "resource not found", "page not found" illa
