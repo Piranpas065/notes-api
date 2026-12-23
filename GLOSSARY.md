@@ -77,3 +77,17 @@ Search	Text match	?search=react → title or content-la "react"
 Query params	URL-la ? kku apram irukkura values, ellaam string	?page=2 → "2", z.coerce.number() number aakkum
 Meta	Data-vai patthi extra info	{ page, limit, total, totalPages }
 Seed data	Testing-ku sample data	seedNotes.ts, 50 notes
+
+## Week 15 Day 1: Database + PostgreSQL basics
+Database	Data-va permanent ah, organized ah save panra system	Server restart aanaalum notes poagaadhu (in-memory-la poyidum)
+PostgreSQL	Tables-la data save panra popular database software	notes_db database PostgreSQL 17-la run aagudhu
+SQL	Database kitta pesura language	CREATE TABLE notes (...) → notes table create aagum
+Table / row / column	Table = oru vagai data, row = oru item, column = oru field	notes table, oru note = oru row, title = oru column
+Primary key	Ovvoru row-kum unique ID, NULL aaga mudiyaadhu	users.id, notes.id (index automatic ah create aagum)
+Data type	Column-la endha maadhiri data varalaam nu rule	title VARCHAR(255), content TEXT, is_archived BOOLEAN
+Docker image	App run panna thevaiyaana ellaam irukkura ready-made template	postgres image (recipe maadhiri 📖)
+Docker container	Image-la irundhu run aagura instance	notes-postgres container (recipe vachu senja saapadu 🍛)
+Index	Data-va vega ah kandupidikka help panra extra structure	Book-oda last page index maadhiri. PRIMARY KEY, UNIQUE-ku automatic
+UNIQUE constraint	Oru column-la same value rendu thadava vara koodaadhu	users.email UNIQUE → same email-la rendu user mudiyaadhu
+Race condition	Rendu requests ore nerathula vandhu, timing-naala thappu result varradhu	Rendu perum "email free" nu paathu insert → UNIQUE onna block pannum 🔒
+Offset vs cursor (database-la)	Offset N rows-a thaandi pogum, periya N-na slow. Cursor last item-la irundhu continue pannum	Cursor fast, aana direct ah page 5-ku jump panna mudiyaadhu
