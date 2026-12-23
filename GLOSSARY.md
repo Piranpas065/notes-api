@@ -91,3 +91,20 @@ Index	Data-va vega ah kandupidikka help panra extra structure	Book-oda last page
 UNIQUE constraint	Oru column-la same value rendu thadava vara koodaadhu	users.email UNIQUE → same email-la rendu user mudiyaadhu
 Race condition	Rendu requests ore nerathula vandhu, timing-naala thappu result varradhu	Rendu perum "email free" nu paathu insert → UNIQUE onna block pannum 🔒
 Offset vs cursor (database-la)	Offset N rows-a thaandi pogum, periya N-na slow. Cursor last item-la irundhu continue pannum	Cursor fast, aana direct ah page 5-ku jump panna mudiyaadhu
+
+## Week 15 Day 2: CRUD queries + constraints
+Query	Database-kitta kekkura SQL command	SELECT * FROM notes;
+INSERT	Pudhu row add panradhu (POST maadhiri)	INSERT INTO users (name, email) VALUES ('Kumar', 'kumar@example.com')
+SELECT	Rows-a padikkiradhu (GET maadhiri)	SELECT id, title FROM notes
+UPDATE	Irukkura row-a maathuradhu (PATCH maadhiri)	updated_at thaanave maaraadhu, updated_at = NOW() naama podanum
+DELETE	Row-a azhikkiradhu	DELETE FROM notes WHERE id = 25 → DELETE 1 (0 na match aana row illa)
+WHERE	Endha rows nu filter	WHERE marandhaa UPDATE/DELETE ellaa rows-aiyum maathidum ⚠️
+ORDER BY	Rows-a sort panradhu	ORDER BY created_at DESC → latest first. Idhu illana order guarantee illa
+LIMIT / OFFSET	Evlo rows venum / evlo rows skip	Page 2, 10 per page → LIMIT 10 OFFSET 10
+LIKE vs ILIKE	LIKE capital/small vera vera, ILIKE rendum onnu	'%react%': LIKE → 1 note, ILIKE → 5 notes
+% (wildcard)	Inga edhu venaalum irukkalaam	'react%' = react-la start, '%react%' = enga irundhaalum
+Single vs double quotes	'text' = value, "text" = column/table peru	title = "Weekly" → column "Weekly" does not exist 💥
+Constraint	Thappana data-va database-ae block panra rule	Zod format check pannum, constraint kadaisi safety net 🔒
+NOT NULL	Column-la NULL vara koodaadhu	name NULL → not-null constraint error
+DEFAULT	Value kudukkalana thaanave varra value	is_archived → FALSE, created_at → NOW()
+CHECK	Condition correct ah irundhaa mattum save	CHECK (price > 0) → minus price save aagaadhu
