@@ -108,3 +108,19 @@ Constraint	Thappana data-va database-ae block panra rule	Zod format check pannum
 NOT NULL	Column-la NULL vara koodaadhu	name NULL → not-null constraint error
 DEFAULT	Value kudukkalana thaanave varra value	is_archived → FALSE, created_at → NOW()
 CHECK	Condition correct ah irundhaa mattum save	CHECK (price > 0) → minus price save aagaadhu
+
+## Week 15 Day 3: Relationships + joins
+Foreign key	Innoru table-oda row-a point panra column	notes.user_id → users.id. User 999 illana note insert aagaadhu 🔒
+Orphan row	Parent illaadha child row	User 999 illa, aana avar peru-la "Ghost note"
+ALTER TABLE	Munnadiye irukkura table-a maathuradhu	ALTER TABLE notes ADD CONSTRAINT ... FOREIGN KEY ...
+One-to-many	Onnukku pala	Oru user, pala notes
+Many-to-many	Rendu side-layum pala	Oru note-ku pala tags, oru tag-ku pala notes
+Junction table	Many-to-many-a connect panra table	note_tags (note_id, tag_id)
+Composite primary key	Rendu columns serndhu unique	PRIMARY KEY (note_id, tag_id) → adhe tag oru note-ku rendu thadava varaadhu
+JOIN	Rendu tables-a match panni onnaa kaattradhu	notes + users → note title + author name
+INNER JOIN	Rendu side-layum match aana rows mattum	users + notes → Suresh (0 notes) varamaattaar
+LEFT JOIN	Left table (FROM) full ah, match illana NULL	users + notes → Suresh varuvaar, title = NULL
+Alias	Table/column-ku short peru	FROM notes n, t.name AS tag
+STRING_AGG	Pala rows-oda text-a onnaa serkkum (GROUP BY oda)	Note 1 → "react, javascript, study"
+ON DELETE CASCADE	Parent delete aanaa child-um delete aagum	Note 1 delete → adhoda 5 comments-um delete
+Transaction	Pala queries-a onnaa run panradhu: COMMIT = save, ROLLBACK = undo	BEGIN; DELETE ...; ROLLBACK; → data thirumba vandhuchu
