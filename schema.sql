@@ -38,3 +38,5 @@ CREATE TABLE comments(
   note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id)
 );
+
+CREATE INDEX idx_notes_user_id ON notes(user_id);

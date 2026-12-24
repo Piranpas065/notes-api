@@ -135,3 +135,14 @@ EXTRACT	Date-la irundhu year/month number edukkum	EXTRACT(MONTH FROM created_at)
 DATE_TRUNC	Date-a month/day start-ku maathum	DATE_TRUNC('month', '2026-10-15'::timestamp) → 2026-10-01
 Top N query	Adhigama irukkura N rows	ORDER BY note_count DESC LIMIT 5 → top 5 tags
 Normalization	Data duplicate aagaama tables split panradhu	Author peru users-la mattum, notes-la user_id mattum
+
+## Week 15 Day 5: Subquery, CTE, index + SQL injection
+Subquery	Oru query-kulla innoru query	WHERE id NOT IN (SELECT user_id FROM notes) → notes illaadha users
+EXISTS / NOT EXISTS	Ulla irukkura query-ku oru row-aavadhu irukka / illaiya nu mattum paakkum	NOT EXISTS (SELECT 1 FROM notes n WHERE n.user_id = u.id) → Suresh
+NOT IN + NULL problem	NOT IN list-la oru NULL irundhaalum 0 rows varum	NOT EXISTS-ku indha problem illa, adhu safe
+CTE (WITH)	Query result-ku thaalkaalika peyar vachu table maadhiri use panradhu	WITH latest AS (...) SELECT ... FROM latest
+CREATE INDEX	Adikkadi thedura column-ku naama podura index	CREATE INDEX idx_notes_user_id ON notes(user_id). Foreign key-ku automatic illa
+Index cost	Search vegam, aana INSERT/UPDATE/DELETE konjam slow	Ella column-kum index poda koodaadhu
+SQL injection	User type panra text SQL code ah odura aabathu	' OR '1'='1 → ella users-um veliya varum
+Parameterized query	SQL thaniya, value thaniya anuppuradhu; value verum text ah thaan irukkum	WHERE email = $1, [email] → injection thadukkum
+ER diagram	Tables-um avai inaiyura vidhamum kaattura padam	er-diagram.png: 5 tables, 5 relationships
