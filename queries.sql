@@ -84,3 +84,45 @@ DELETE FROM notes WHERE id = 1;
 SELECT COUNT(*) FROM comments WHERE note_id = 1;
 ROLLBACK;
 SELECT COUNT(*) FROM comments WHERE note_id = 1;
+
+SELECT note_id, COUNT(*) AS comment_count
+FROM comments
+GROUP BY note_id;
+
+
+--Ovvoru user-kum evlo notes? Suresh-um varanum, adhigama irukkuravanga mudhalla
+SELECT u.name, COUNT(n.id) AS note_count
+FROM users u
+LEFT JOIN notes n ON u.id = n.user_id
+GROUP BY u.id
+ORDER BY note_count DESC;
+
+--Adhigama use aana 5 tags, evlo notes-la irukku nu count oda
+SELECT
+    tags.name,
+    COUNT(note_tags.note_id) AS note_count
+FROM tags
+INNER JOIN note_tags
+    ON tags.id = note_tags.tag_id
+GROUP BY tags.id, tags.name
+ORDER BY note_count DESC
+LIMIT 5;
+
+--3-ku mela comments irukkura notes: title + comment count
+SELECT 
+    notes.title, 
+    COUNT(comments.id) AS comment_count
+FROM notes
+INNER JOIN comments ON notes.id = comments.note_id
+GROUP BY notes.id, notes.title
+HAVING COUNT(comments.id) > 3
+ORDER BY comment_count DESC;
+
+--Ovvoru month-um evlo notes create aachu, pazhaya month mudhalla
+SELECT 
+    EXTRACT(YEAR FROM notes.created_at) AS year,
+    EXTRACT(MONTH FROM notes.created_at) AS month,
+    COUNT(notes.id) AS note_count
+FROM notes
+GROUP BY year, month
+ORDER BY year, month;
