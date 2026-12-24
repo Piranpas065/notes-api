@@ -124,3 +124,14 @@ Alias	Table/column-ku short peru	FROM notes n, t.name AS tag
 STRING_AGG	Pala rows-oda text-a onnaa serkkum (GROUP BY oda)	Note 1 → "react, javascript, study"
 ON DELETE CASCADE	Parent delete aanaa child-um delete aagum	Note 1 delete → adhoda 5 comments-um delete
 Transaction	Pala queries-a onnaa run panradhu: COMMIT = save, ROLLBACK = undo	BEGIN; DELETE ...; ROLLBACK; → data thirumba vandhuchu
+
+## Week 15 Day 4: Grouping + reports
+Aggregate function	Pala rows-a oru value ah maathum	COUNT, SUM, AVG, MIN, MAX
+GROUP BY	Same value rows-a oru group ah serkkum	GROUP BY note_id → ovvoru note-kum oru row
+COUNT(*) vs COUNT(column)	COUNT(*) rows-a ennum, COUNT(column) NULL illaadha values-a mattum ennum	LEFT JOIN-la Suresh: COUNT(*) → 1 ❌, COUNT(n.id) → 0 ✅
+HAVING	Group panna apram filter	HAVING COUNT(comments.id) > 3
+WHERE vs HAVING	WHERE rows-a GROUP BY-ku munnaadi filter pannum, HAVING groups-a apram filter pannum	WHERE is_archived = FALSE, HAVING COUNT(n.id) > 5
+EXTRACT	Date-la irundhu year/month number edukkum	EXTRACT(MONTH FROM created_at) → 10
+DATE_TRUNC	Date-a month/day start-ku maathum	DATE_TRUNC('month', '2026-10-15'::timestamp) → 2026-10-01
+Top N query	Adhigama irukkura N rows	ORDER BY note_count DESC LIMIT 5 → top 5 tags
+Normalization	Data duplicate aagaama tables split panradhu	Author peru users-la mattum, notes-la user_id mattum
