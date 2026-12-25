@@ -146,3 +146,9 @@ Index cost	Search vegam, aana INSERT/UPDATE/DELETE konjam slow	Ella column-kum i
 SQL injection	User type panra text SQL code ah odura aabathu	' OR '1'='1 → ella users-um veliya varum
 Parameterized query	SQL thaniya, value thaniya anuppuradhu; value verum text ah thaan irukkum	WHERE email = $1, [email] → injection thadukkum
 ER diagram	Tables-um avai inaiyura vidhamum kaattura padam	er-diagram.png: 5 tables, 5 relationships
+
+## Week 15 Day 6: Revision (Week 11 testing words)
+Unit test	Oru function-a thaniya check panradhu	expect(sum(2, 3)).toBe(5)
+Integration test	Pala parts onnaa sernthu velai seiyudha nu check panradhu	GET /notes → route + controller + service → 200
+Arrange, Act, Assert	Test ezhudhura 3 steps: ready pannu, run pannu, check pannu	const a = 2 → sum(a, 3) → toBe(5)
+Mock	Unmaiyaana onnukku badhila test-la use panra fake	Fake API response (cinema stunt double maadhiri 🎬)
