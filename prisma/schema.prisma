@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(255)
+  notes     Note[]
+  comments  Comment[]
+  
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@map("users")
+}
+
+model Note {
+  id         Int        @id @default(autoincrement())
+  userId     Int        @map("user_id")
+  title      String     @db.VarChar(255)
+  content    String?
+  isArchived Boolean    @default(false) @map("is_archived")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  noteTags   NoteTag[]
+  comments   Comment[]
+
+  @@index([userId], map: "idx_notes_user_id")
+  @@map("notes")
+}
+
+model Tag {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique @db.VarChar(50)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  noteTags  NoteTag[]
+
+  @@map("tags")
+}
+
+model NoteTag {
+  noteId Int  @map("note_id")
+  tagId  Int  @map("tag_id")
+
+  note   Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@map("note_tags")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  noteId    Int      @map("note_id")
+  userId    Int      @map("user_id")
+
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}

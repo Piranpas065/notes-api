@@ -1,119 +1,81 @@
-import type { Note } from "../types.js";
 import type { ListNotesQuery } from "../schemas/notes.js";
-import { seedNotes } from "../data/seedNotes.js";
+import { pool } from "../lib/db.js";
+import { prisma } from "../lib/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 
-
-const notes: Note[] = [...seedNotes];
-
-export function findAllNotes(query: ListNotesQuery): { items: Note[]; total: number } {
+export async function findAllNotes(query: ListNotesQuery) {
   const { search, tag, page, limit, sort } = query;
+  const direction = sort.startsWith("-") ? "desc" : "asc";
 
-  let result = [...notes];
+  const where: Prisma.NoteWhereInput = {};
 
-  // 1. Filter
-  if (typeof search === "string" && search.trim()) {
-    result = result.filter(
-      (n) =>
-        n.title.toLowerCase().includes(search.toLowerCase()) ||
-        n.content.toLowerCase().includes(search.toLowerCase()),
-    );
+  if (search) {
+    where.OR = [
+      { title: { contains: search, mode: "insensitive" } },
+      { content: { contains: search, mode: "insensitive" } },
+    ];
   }
 
-  if (typeof tag === "string" && tag.trim()) {
-    result = result.filter((n) => n.tags.includes(tag));
+  if (tag) {
+    where.noteTags = { some: { tag: { name: tag } } };
   }
 
-  const total = result.length;
-
-  // "-title" → descending by title, "title" → ascending by title
-  const descending = sort.startsWith("-");
-  const field = sort === "title" || sort === "-title" ? "title" : "createdAt";
-
-  result.sort((a, b) => {
-    const order = a[field].localeCompare(b[field]);
-    return descending ? -order : order;
+  const items = await prisma.note.findMany({
+    where,
+    orderBy: sort.endsWith("title") ? { title: direction } : { createdAt: direction },
+    skip: (page - 1) * limit,
+    take: limit,
   });
-
-  const start = (page - 1) * limit;
-  const items = result.slice(start, start + limit);
+  const total = await prisma.note.count({ where });
 
   return { items, total };
 }
 
-export function findNoteById(id: string): Note | undefined {
-  return notes.find((n) => n.id === id);
-  
+export async function findNoteById(id: number) {
+  return prisma.note.findUnique({ where: { id } });
 }
 
-export function createNote(data :{
+export async function createNote(data: {
   title: string;
-  tags: string[];
   content: string;
-}): Note {
-  const now = new Date().toISOString();
-  const newNote: Note ={
-    id: crypto.randomUUID(),
-    title: data.title,
-    tags: data.tags,
-    createdAt: now,
-    updatedAt: now,
-    content: data.content,
-  }
-  notes.push(newNote);
-  return newNote;
-} 
-
-
-
-export function updateNote(id: string, data: { 
-  title: string;
-  tags: string[];
-  content: string;
-}): Note | undefined {
-  const index = notes.findIndex((n) => n.id === id);
-  const existing = notes[index];
-  if (!existing) return undefined;     
-  const now = new Date().toISOString();
-  const updatedNote: Note = {
-    ...existing,
-    title: data.title,
-    tags: data.tags ,
-    content: data.content,
-    updatedAt: now,
-  };
-
-  notes[index] = updatedNote;
-  return updatedNote;
+  userId: number;
+}) {
+  return prisma.note.create({ data });
 }
 
-export function patchNote(id: string, data: {
-  title?: string;
-  tags?: string[];
-  content?: string;
-}): Note | undefined {
-  const index = notes.findIndex((n) => n.id === id);
-  const existing = notes[index];
-  if (!existing) return undefined;
-  const now = new Date().toISOString();
-  const patchedNote: Note = {
-    ...existing,
-    title: data.title ?? existing.title,
-    tags: data.tags ?? existing.tags,
-    content: data.content ?? existing.content,
-    updatedAt: now,
-  };
+export async function updateNote(
+  id: number,
+  data: { title: string; content: string },
+) {
+  const existing = await findNoteById(id);
+  if (!existing) return null;
 
-  notes[index] = patchedNote;
-  return patchedNote;
+  return prisma.note.update({ where: { id }, data });
 }
 
-export function deleteNote(id: string): boolean {
-  const index = notes.findIndex((n) => n.id === id);
+export async function patchNote(
+  id: number,
+  data: { title?: string; content?: string },
+) {
+  const existing = await findNoteById(id);
+  if (!existing) return null;
 
-  if (index !== -1) {
-    notes.splice(index, 1);
-    return true;
-  }
+  return prisma.note.update({ where: { id }, data });
+}
 
-  return false;
+export async function deleteNote(id: number) {
+  // 1. findNoteById vachu note irukkaa nu paarunga
+  // 2. illana false return
+  // 3. await panni delete pannunga
+  // 4. true return
+  const existing = await findNoteById(id);
+  if (!existing) return false;
+
+  await prisma.note.delete({ where: { id } });
+  return true;
+}
+export async function getNoteByIdFromDb(id: number) {
+  const result = await pool.query("SELECT * FROM notes WHERE id = $1", [id]);
+
+  return result.rows[0];
 }

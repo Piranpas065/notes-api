@@ -126,3 +126,63 @@ SELECT
 FROM notes
 GROUP BY year, month
 ORDER BY year, month;
+
+--oru note-um ezhuthaatha users-ah kandupidinga
+SELECT * FROM users
+WHERE id NOT IN (SELECT notes.user_id FROM notes);
+
+--note-ah user-oda inaikkira condition. JOIN-la ON-ku piragu ezhuthuveengale, athe thaan.
+SELECT * FROM users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM notes n
+  WHERE n.user_id = u.id
+);
+
+--CTE (WITH), ovvoru user-odaiya latest note
+
+--CTE = oru query-oda result-ku thaalkaalika peyar vaikkirathu. Apram atha oru table maathiri use pannalaam. Antha oru query mudinja udane athu poidum. Subquery maathiri thaan, aana padikka easy.
+
+--Rendu velai:
+
+--CTE-la: ovvoru user-kum kadaisi note-oda date kandupidikkanum.
+--Veliya: antha user + antha date ulla note-oda title-ah edukkanum.
+
+WITH latest AS (
+  SELECT user_id, MAX(created_at) AS last_date
+  FROM notes
+  GROUP BY user_id
+)
+SELECT u.name, n.title, n.created_at
+FROM latest l
+INNER JOIN notes n
+  ON n.user_id = l.user_id AND n.created_at = l.last_date
+INNER JOIN users u
+  ON u.id = l.user_id
+ORDER BY n.created_at DESC;
+
+--indexing: ovvoru table-ku primary key, foreign key, unique key, index irukkum. Indexing-la oru column-ku index create pannina, athu query-ku speed-a kudukkum.
+CREATE INDEX idx_notes_user_id ON notes(user_id);
+
+SELECT notes.id, notes.title, COUNT(comments.id) AS comment_count
+FROM notes
+LEFT JOIN comments ON notes.id = comments.note_id
+GROUP BY notes.id, notes.title
+HAVING COUNT(comments.id) < 6
+ORDER BY comment_count DESC;
+
+SELECT
+    users.name,
+    COUNT(notes.id) AS note_count
+FROM users
+LEFT JOIN notes
+    ON users.id = notes.user_id
+GROUP BY users.id, users.name
+HAVING COUNT(notes.id) < 6
+ORDER BY note_count ASC;
+
+SELECT
+    notes.title,
+    tags.name AS tag_name
+FROM notes
+LEFT JOIN note_tags ON notes.id = note_tags.note_id
+LEFT JOIN tags ON note_tags.tag_id = tags.id;

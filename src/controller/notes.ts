@@ -3,12 +3,13 @@ import type { ListNotesQuery } from "../schemas/notes.js";
 import * as notesService from "../service/notes.js";
 import { sendSuccess } from "../utils/response.js";
 import { NotFoundError } from "../errors/AppError.js";
+import type { NoteIdParams } from "../schemas/notes.js";
 
-export function getNotes(req: Request, res: Response) {
+export async function getNotes(req: Request, res: Response) {
   const query = res.locals.query as ListNotesQuery;
   const { page, limit } = query;
 
-  const { items, total } = notesService.findAllNotes(query);
+  const { items, total } = await notesService.findAllNotes(query);
 
   const totalPages = Math.ceil(total / limit);
 
@@ -20,54 +21,51 @@ export function getNotes(req: Request, res: Response) {
   });
 }
 
-export function getNoteById(req: Request<{ id: string }>, res: Response) {
-  const note = notesService.findNoteById(req.params.id);
+export async function getNoteById(req: Request<{ id: string }>, res: Response) {
+ const { id } = res.locals.params as NoteIdParams;
+ const note = await notesService.findNoteById(id);
   if (!note) {
     throw new NotFoundError("Note not found");
   }
   sendSuccess(res, note, 200);
 }
 
-export function createNote(req: Request, res: Response) {
-  const { title, tags, content } = req.body;
+export async function createNote(req: Request, res: Response) {
+  const { title, content, userId } = req.body;
 
-  const newNote = notesService.createNote({ title, tags, content });
+  const newNote = await notesService.createNote({ title, content, userId });
 
   sendSuccess(res, newNote, 201);
 }
 
-export function updateNote(req: Request<{ id: string }>, res: Response) {
-  const { title, tags, content } = req.body;
+export async function updateNote(req: Request<{ id: string }>, res: Response) {
+  const { id } = res.locals.params as NoteIdParams;
+  const { title, content } = req.body;
 
-  const updatedNote = notesService.updateNote(req.params.id, {
-    title,
-    tags,
-    content,
-  });
+  const updatedNote = await notesService.updateNote(id, { title, content });
   if (!updatedNote) {
     throw new NotFoundError("Note not found");
   }
   sendSuccess(res, updatedNote, 200);
 }
 
-export function patchNote(req: Request<{ id: string }>, res: Response) {
-  const { title, tags, content } = req.body;
-  const patchedNote = notesService.patchNote(req.params.id, {
-    title,
-    tags,
-    content,
-  });
+export async function patchNote(req: Request<{ id: string }>, res: Response) {
+  const { id } = res.locals.params as NoteIdParams;
+  const { title, content } = req.body;
+
+  const patchedNote = await notesService.patchNote(id, { title, content });
   if (!patchedNote) {
     throw new NotFoundError("Note not found");
   }
   sendSuccess(res, patchedNote, 200);
 }
 
-export function deleteNote(req: Request<{ id: string }>, res: Response) {
-  const deleted = notesService.deleteNote(req.params.id);
+export async function deleteNote(req: Request<{ id: string }>, res: Response) {
+   const { id } = res.locals.params as NoteIdParams;
 
+  const deleted = await notesService.deleteNote(id);
   if (!deleted) {
-   throw new NotFoundError("Note not found");
+    throw new NotFoundError("Note not found");
   }
 
   res.status(204).send();

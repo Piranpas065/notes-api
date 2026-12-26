@@ -7,7 +7,7 @@ CREATE TABLE users (
 
 CREATE TABLE notes (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     content TEXT,
     is_archived BOOLEAN DEFAULT FALSE NOT NULL,
@@ -15,9 +15,9 @@ CREATE TABLE notes (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE notes
-ADD CONSTRAINT notes_user_id_fkey
-FOREIGN KEY (user_id) REFERENCES users(id);
+-- ALTER TABLE notes
+-- ADD CONSTRAINT notes_user_id_fkey
+-- FOREIGN KEY (user_id) REFERENCES users(id);
 
 CREATE TABLE tags(
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -38,3 +38,5 @@ CREATE TABLE comments(
   note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id)
 );
+
+CREATE INDEX idx_notes_user_id ON notes(user_id);

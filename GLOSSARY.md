@@ -135,3 +135,37 @@ EXTRACT	Date-la irundhu year/month number edukkum	EXTRACT(MONTH FROM created_at)
 DATE_TRUNC	Date-a month/day start-ku maathum	DATE_TRUNC('month', '2026-10-15'::timestamp) → 2026-10-01
 Top N query	Adhigama irukkura N rows	ORDER BY note_count DESC LIMIT 5 → top 5 tags
 Normalization	Data duplicate aagaama tables split panradhu	Author peru users-la mattum, notes-la user_id mattum
+
+## Week 15 Day 5: Subquery, CTE, index + SQL injection
+Subquery	Oru query-kulla innoru query	WHERE id NOT IN (SELECT user_id FROM notes) → notes illaadha users
+EXISTS / NOT EXISTS	Ulla irukkura query-ku oru row-aavadhu irukka / illaiya nu mattum paakkum	NOT EXISTS (SELECT 1 FROM notes n WHERE n.user_id = u.id) → Suresh
+NOT IN + NULL problem	NOT IN list-la oru NULL irundhaalum 0 rows varum	NOT EXISTS-ku indha problem illa, adhu safe
+CTE (WITH)	Query result-ku thaalkaalika peyar vachu table maadhiri use panradhu	WITH latest AS (...) SELECT ... FROM latest
+CREATE INDEX	Adikkadi thedura column-ku naama podura index	CREATE INDEX idx_notes_user_id ON notes(user_id). Foreign key-ku automatic illa
+Index cost	Search vegam, aana INSERT/UPDATE/DELETE konjam slow	Ella column-kum index poda koodaadhu
+SQL injection	User type panra text SQL code ah odura aabathu	' OR '1'='1 → ella users-um veliya varum
+Parameterized query	SQL thaniya, value thaniya anuppuradhu; value verum text ah thaan irukkum	WHERE email = $1, [email] → injection thadukkum
+ER diagram	Tables-um avai inaiyura vidhamum kaattura padam	er-diagram.png: 5 tables, 5 relationships
+
+## Week 15 Day 6: Revision (Week 11 testing words)
+Unit test	Oru function-a thaniya check panradhu	expect(sum(2, 3)).toBe(5)
+Integration test	Pala parts onnaa sernthu velai seiyudha nu check panradhu	GET /notes → route + controller + service → 200
+Arrange, Act, Assert	Test ezhudhura 3 steps: ready pannu, run pannu, check pannu	const a = 2 → sum(a, 3) → toBe(5)
+Mock	Unmaiyaana onnukku badhila test-la use panra fake	Fake API response (cinema stunt double maadhiri 🎬)
+
+## Week 16 Day 1: pg + Prisma setup
+Connection string	Database enga irukku, endha user, enna password nu solra address	DATABASE_URL → notes_prisma, NOTES_DB_URL → notes_db (.env-la)
+Connection pool	Ready ah irukkura connections, ovvoru request-kum reuse aagum	src/lib/db.ts → new Pool({ connectionString })
+ORM	SQL-ku badhila code moolama database use panra tool	Prisma. Normal CRUD-ku Prisma, complicated report-ku raw SQL
+Prisma schema / model	Tables-a describe panra file / oru model = oru table	prisma/schema.prisma: User, Note, Tag, NoteTag, Comment
+Composite primary key	Rendu column serndhu primary key	@@id([noteId, tagId]) → ore note-ku ore tag rendu thadava varaadhu
+Migration	Database change-a record panra SQL file	npx prisma migrate dev --name init → 5 tables create aachu
+
+## Week 16 Day 2: Prisma CRUD
+Prisma Client	Code-la irundhu queries anuppura object	src/lib/prisma.ts → oru client mattum, ellaa edathulayum reuse
+prisma generate	Schema-va padichu client code + types create pannum	schema.prisma maathura ovvoru thadavaiyum run pannanum
+findUnique / findMany	Unique field vachu oru row / pala rows	findUnique({ where: { id } }) → illana null
+skip / take	SQL OFFSET / LIMIT	skip: (page - 1) * limit, take: limit
+contains + insensitive	SQL ILIKE maadhiri search	{ title: { contains: search, mode: "insensitive" } }
+some	Related list-la onnaavadhu match aaganum	noteTags: { some: { tag: { name: tag } } }
+Persistence	Server restart aanaalum data irukkardhu	Array-la azhinjidum ❌, database-la irukkum ✅

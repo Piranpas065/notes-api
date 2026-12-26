@@ -20,7 +20,7 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
   - Body-e illa (`undefined`) → `formErrors`
   - Body irukku, field thappu (`{}` / title "ab") → `fieldErrors`
 
-- [ ] **Middleware-la `next()` marandhaa enna aagum?**
+- [x] **Middleware-la `next()` marandhaa enna aagum?**
   - Response-um anuppalana request hang aagum, controller-ku pogaadhu
 
 ## Week 14 Day 3: Error handling
@@ -41,7 +41,7 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
 
 ## Week 14 revision test (Dec 22): 82/100
 
-- [ ] **Offset vs cursor: endha pagination-la page 50-ku jump panna mudiyaadhu?**
+- [x] **Offset vs cursor: endha pagination-la page 50-ku jump panna mudiyaadhu?**
   - **Cursor**-la mudiyaadhu (adutha / munnaadi mattum). Offset-la `?page=50` direct ah pogalaam
   - Test-la idhai reverse ah sonnen
 
@@ -55,3 +55,31 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
 - [ ] **Status codes-ku example sollanum, meaning mattum podhaadhu**
   - `401` token illa, `403` permission illa, `404` `GET /notes/999`, `409` duplicate email
   - API-la `404` = "resource not found", "page not found" illa
+
+## Week 15 revision test (Dec 25): Week 15 7/8, Week 14 4/5, Week 11 2.5/5
+
+- [ ] **0 count-um varanum na endha join, endha COUNT?**
+  - `LEFT JOIN` + `COUNT(right table column)`. `INNER JOIN` potta match illaadha row varaadhu
+  - `urgent` tag-ku `note_tags`-la match illa: `INNER` → varaadhu, `LEFT` → `0`
+
+- [ ] **`NOT IN`-ku badhila `NOT EXISTS` yen safe?**
+  - `NOT IN` list-la oru `NULL` irundhaalum 0 rows varum. `NOT EXISTS`-ku andha problem illa
+
+- [ ] **SQL injection epdi thadukkaradhu? Input validation mattum podhuma?**
+  - Parameterized query (`$1`): SQL thaniya, value thaniya
+  - Validation extra safety mattum, adhu thaniya podhaadhu
+
+- [ ] **Idempotent na "same response" ah?**
+  - Illa, server-la final state same. `DELETE /notes/5`: 1st 204, 2nd 404, aana note 5 poidhu dhaan irukkum
+
+## Week 11: Testing (Dec 25 test)
+
+- [ ] **Arrange, Act, Assert na enna?**
+  - Arrange = data ready pannu, Act = function run pannu, Assert = result check pannu
+
+- [ ] **Mock na enna? API call-a yen mock panrom?**
+  - Unmaiyaana API-ku badhila fake. Real API slow, internet venum, down aagalaam
+
+- [ ] **Unit test vs integration test?**
+  - Unit = oru function thaniya. Integration = pala parts sernthu velai seiyudha
+  - Integration test "pala unit tests" illa

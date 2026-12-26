@@ -1,0 +1,46 @@
+Table users {
+  id integer [primary key]
+  name varchar
+  email varchar [unique]
+  created_at timestamptz
+}
+
+Table notes {
+  id integer [primary key]
+  user_id integer [not null]
+  title varchar
+  content text
+  is_archived boolean
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table tags{
+ id integer [primary key]
+ name varchar [unique]
+ created_at timestamptz
+}
+
+
+Table note_tags {
+  note_id integer [not null]
+  tag_id integer [not null]
+
+  indexes {
+    (note_id, tag_id) [pk]
+  }
+}
+
+Table comments{
+  id integer [primary key]
+  content text
+  created_at timestamptz
+  note_id integer
+  user_id integer
+}
+
+Ref: notes.user_id > users.id
+Ref: note_tags.note_id > notes.id
+Ref: note_tags.tag_id > tags.id
+Ref: comments.note_id > notes.id
+Ref: comments.user_id > users.id
