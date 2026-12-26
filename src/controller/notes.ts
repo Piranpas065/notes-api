@@ -20,8 +20,8 @@ export function getNotes(req: Request, res: Response) {
   });
 }
 
-export function getNoteById(req: Request<{ id: string }>, res: Response) {
-  const note = notesService.findNoteById(req.params.id);
+export async function getNoteById(req: Request<{ id: string }>, res: Response) {
+  const note = await notesService.getNoteByIdFromDb(Number(req.params.id));
   if (!note) {
     throw new NotFoundError("Note not found");
   }

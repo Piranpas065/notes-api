@@ -1,11 +1,14 @@
 import type { Note } from "../types.js";
 import type { ListNotesQuery } from "../schemas/notes.js";
 import { seedNotes } from "../data/seedNotes.js";
-
+import { pool } from "../lib/db.js";
 
 const notes: Note[] = [...seedNotes];
 
-export function findAllNotes(query: ListNotesQuery): { items: Note[]; total: number } {
+export function findAllNotes(query: ListNotesQuery): {
+  items: Note[];
+  total: number;
+} {
   const { search, tag, page, limit, sort } = query;
 
   let result = [...notes];
@@ -42,42 +45,42 @@ export function findAllNotes(query: ListNotesQuery): { items: Note[]; total: num
 
 export function findNoteById(id: string): Note | undefined {
   return notes.find((n) => n.id === id);
-  
 }
 
-export function createNote(data :{
+export function createNote(data: {
   title: string;
   tags: string[];
   content: string;
 }): Note {
   const now = new Date().toISOString();
-  const newNote: Note ={
+  const newNote: Note = {
     id: crypto.randomUUID(),
     title: data.title,
     tags: data.tags,
     createdAt: now,
     updatedAt: now,
     content: data.content,
-  }
+  };
   notes.push(newNote);
   return newNote;
-} 
+}
 
-
-
-export function updateNote(id: string, data: { 
-  title: string;
-  tags: string[];
-  content: string;
-}): Note | undefined {
+export function updateNote(
+  id: string,
+  data: {
+    title: string;
+    tags: string[];
+    content: string;
+  },
+): Note | undefined {
   const index = notes.findIndex((n) => n.id === id);
   const existing = notes[index];
-  if (!existing) return undefined;     
+  if (!existing) return undefined;
   const now = new Date().toISOString();
   const updatedNote: Note = {
     ...existing,
     title: data.title,
-    tags: data.tags ,
+    tags: data.tags,
     content: data.content,
     updatedAt: now,
   };
@@ -86,11 +89,14 @@ export function updateNote(id: string, data: {
   return updatedNote;
 }
 
-export function patchNote(id: string, data: {
-  title?: string;
-  tags?: string[];
-  content?: string;
-}): Note | undefined {
+export function patchNote(
+  id: string,
+  data: {
+    title?: string;
+    tags?: string[];
+    content?: string;
+  },
+): Note | undefined {
   const index = notes.findIndex((n) => n.id === id);
   const existing = notes[index];
   if (!existing) return undefined;
@@ -116,4 +122,10 @@ export function deleteNote(id: string): boolean {
   }
 
   return false;
+}
+
+export async function getNoteByIdFromDb(id: number) {
+  const result = await pool.query("SELECT * FROM notes WHERE id = $1", [id]);
+
+  return result.rows[0];
 }
