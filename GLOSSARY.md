@@ -152,3 +152,11 @@ Unit test	Oru function-a thaniya check panradhu	expect(sum(2, 3)).toBe(5)
 Integration test	Pala parts onnaa sernthu velai seiyudha nu check panradhu	GET /notes → route + controller + service → 200
 Arrange, Act, Assert	Test ezhudhura 3 steps: ready pannu, run pannu, check pannu	const a = 2 → sum(a, 3) → toBe(5)
 Mock	Unmaiyaana onnukku badhila test-la use panra fake	Fake API response (cinema stunt double maadhiri 🎬)
+
+## Week 16 Day 1: pg + Prisma setup
+Connection string	Database enga irukku, endha user, enna password nu solra address	DATABASE_URL → notes_prisma, NOTES_DB_URL → notes_db (.env-la)
+Connection pool	Ready ah irukkura connections, ovvoru request-kum reuse aagum	src/lib/db.ts → new Pool({ connectionString })
+ORM	SQL-ku badhila code moolama database use panra tool	Prisma. Normal CRUD-ku Prisma, complicated report-ku raw SQL
+Prisma schema / model	Tables-a describe panra file / oru model = oru table	prisma/schema.prisma: User, Note, Tag, NoteTag, Comment
+Composite primary key	Rendu column serndhu primary key	@@id([noteId, tagId]) → ore note-ku ore tag rendu thadava varaadhu
+Migration	Database change-a record panra SQL file	npx prisma migrate dev --name init → 5 tables create aachu
