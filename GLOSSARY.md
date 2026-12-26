@@ -160,3 +160,12 @@ ORM	SQL-ku badhila code moolama database use panra tool	Prisma. Normal CRUD-ku P
 Prisma schema / model	Tables-a describe panra file / oru model = oru table	prisma/schema.prisma: User, Note, Tag, NoteTag, Comment
 Composite primary key	Rendu column serndhu primary key	@@id([noteId, tagId]) → ore note-ku ore tag rendu thadava varaadhu
 Migration	Database change-a record panra SQL file	npx prisma migrate dev --name init → 5 tables create aachu
+
+## Week 16 Day 2: Prisma CRUD
+Prisma Client	Code-la irundhu queries anuppura object	src/lib/prisma.ts → oru client mattum, ellaa edathulayum reuse
+prisma generate	Schema-va padichu client code + types create pannum	schema.prisma maathura ovvoru thadavaiyum run pannanum
+findUnique / findMany	Unique field vachu oru row / pala rows	findUnique({ where: { id } }) → illana null
+skip / take	SQL OFFSET / LIMIT	skip: (page - 1) * limit, take: limit
+contains + insensitive	SQL ILIKE maadhiri search	{ title: { contains: search, mode: "insensitive" } }
+some	Related list-la onnaavadhu match aaganum	noteTags: { some: { tag: { name: tag } } }
+Persistence	Server restart aanaalum data irukkardhu	Array-la azhinjidum ❌, database-la irukkum ✅
