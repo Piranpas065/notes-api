@@ -5,8 +5,8 @@ const noteId = {
   name: "id",
   in: "path",
   required: true,
-  schema: { type: "string" },
-  example: "1",
+  schema: { type: "integer", minimum: 1, maximum: 2147483647 },
+  example: 1,
 };
 
 const errorResponse = (description: string, example: object) => ({
@@ -22,6 +22,18 @@ const errorResponse = (description: string, example: object) => ({
 const notFound = errorResponse("Note not found", {
   success: false,
   error: { code: "NOT_FOUND", message: "Note not found" },
+});
+
+const invalidId = errorResponse("Invalid note ID", {
+  success: false,
+  error: {
+    code: "VALIDATION_ERROR",
+    message: "Invalid note ID",
+    details: {
+      formErrors: [],
+      fieldErrors: { id: ["Invalid input: expected number, received NaN"] },
+    },
+  },
 });
 
 const invalidJson = {
@@ -174,8 +186,8 @@ export const openapiSpec = {
         tags: ["Notes"],
         summary: "Create a note",
         description:
-          "Fields that are not in the schema, such as `isAdmin`, are ignored.",
-        requestBody: noteBody("NoteInput"),
+          "Fields that are not in the schema, such as `isAdmin`, are ignored. `tags` is validated but not saved yet.",
+        requestBody: noteBody("NoteCreate"),
         responses: {
           "201": noteResponse("Note created"),
           "400": validationFailed,
@@ -189,6 +201,7 @@ export const openapiSpec = {
         summary: "Get one note",
         responses: {
           "200": noteResponse("The note"),
+          "400": invalidId,
           "404": notFound,
         },
       },
@@ -221,6 +234,7 @@ export const openapiSpec = {
         summary: "Delete a note",
         responses: {
           "204": { description: "Note deleted. The response has no body." },
+          "400": invalidId,
           "404": notFound,
         },
       },
@@ -230,19 +244,17 @@ export const openapiSpec = {
     schemas: {
       Note: {
         type: "object",
-        required: ["id", "title", "content", "tags", "createdAt", "updatedAt"],
+        required: ["id", "userId", "title", "content", "isArchived", "createdAt", "updatedAt"],
         properties: {
-          id: { type: "string", example: "1" },
+          id: { type: "integer", example: 1 },
+          userId: { type: "integer", example: 1 },
           title: { type: "string", example: "React hooks summary" },
           content: {
             type: "string",
+            nullable: true,
             example: "useState, useEffect and useMemo with small examples",
           },
-          tags: {
-            type: "array",
-            items: { type: "string" },
-            example: ["react", "study"],
-          },
+          isArchived: { type: "boolean", example: false },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },
@@ -269,6 +281,23 @@ export const openapiSpec = {
             example: ["study"],
           },
         },
+      },
+      NoteCreate: {
+        allOf: [
+          { $ref: "#/components/schemas/NoteInput" },
+          {
+            type: "object",
+            required: ["userId"],
+            properties: {
+              userId: {
+                type: "integer",
+                minimum: 1,
+                description: "Temporary, until login is added",
+                example: 1,
+              },
+            },
+          },
+        ],
       },
       NotePatch: {
         type: "object",
