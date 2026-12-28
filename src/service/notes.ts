@@ -32,15 +32,48 @@ export async function findAllNotes(query: ListNotesQuery) {
 }
 
 export async function findNoteById(id: number) {
-  return prisma.note.findUnique({ where: { id } });
+  return prisma.note.findUnique({ where: { id },
+  include: {
+    user: {
+      select : {
+        id: true, 
+        name: true
+      }
+    },
+    comments: true,
+    noteTags: {
+      include: {
+        tag: true
+      }
+    }
+  } });
 }
 
 export async function createNote(data: {
   title: string;
   content: string;
   userId: number;
+  tags: string[];
 }) {
-  return prisma.note.create({ data });
+  const { tags, ...noteData } = data;
+  const uniqueTags = [...new Set(tags)];
+
+  return prisma.note.create({
+    data: {
+      ...noteData,
+      noteTags: {
+        create: uniqueTags.map((name) => ({
+          tag: {
+            connectOrCreate: {
+              where: { name },
+              create: { name },
+            },
+          },
+        })),
+      },
+    },
+    include: { noteTags: { include: { tag: true } } },
+  });
 }
 
 export async function updateNote(

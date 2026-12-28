@@ -4,6 +4,8 @@ import { validate, validateQuery } from "../middleware/validate.js";
 import { createNoteSchema, updateNoteSchema, patchNoteSchema, listNotesQuerySchema } from "../schemas/notes.js";
 import { validateParams } from "../middleware/validate.js";
 import { noteIdParamSchema } from "../schemas/notes.js";
+import * as commentsController from "../controller/comments.js";
+import { createCommentSchema } from "../schemas/comments.js";
 
 const router = Router();
 
@@ -13,5 +15,7 @@ router.post("/", validate(createNoteSchema),notesController.createNote);
 router.put("/:id", validateParams(noteIdParamSchema), validate(updateNoteSchema), notesController.updateNote);
 router.delete("/:id", validateParams(noteIdParamSchema), notesController.deleteNote);
 router.patch("/:id", validateParams(noteIdParamSchema), validate(patchNoteSchema), notesController.patchNote);
+router.get("/:id/comments", validateParams(noteIdParamSchema), commentsController.getComments);
+router.post("/:id/comments", validateParams(noteIdParamSchema), validate(createCommentSchema), commentsController.createComment);
 
 export default router;
