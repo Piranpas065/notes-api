@@ -31,9 +31,9 @@ export async function getNoteById(req: Request<{ id: string }>, res: Response) {
 }
 
 export async function createNote(req: Request, res: Response) {
-  const { title, content, userId } = req.body;
+  const { title, content, userId, tags } = req.body;
 
-  const newNote = await notesService.createNote({ title, content, userId });
+  const newNote = await notesService.createNote({ title, content, userId, tags });
 
   sendSuccess(res, newNote, 201);
 }

@@ -105,7 +105,7 @@ export const openapiSpec = {
       "Every success response is `{ success: true, data }`. Every error response is `{ success: false, error: { code, message, details? } }`.",
   },
   servers: [{ url: "/api/v1" }],
-  tags: [{ name: "Notes" }],
+  tags: [{ name: "Notes" }, { name: "Comments" }],
   paths: {
     "/notes": {
       get: {
@@ -186,7 +186,7 @@ export const openapiSpec = {
         tags: ["Notes"],
         summary: "Create a note",
         description:
-          "Fields that are not in the schema, such as `isAdmin`, are ignored. `tags` is validated but not saved yet.",
+          "Fields that are not in the schema, such as `isAdmin`, are ignored. Tags that do not exist yet are created.",
         requestBody: noteBody("NoteCreate"),
         responses: {
           "201": noteResponse("Note created"),
@@ -199,6 +199,8 @@ export const openapiSpec = {
       get: {
         tags: ["Notes"],
         summary: "Get one note",
+        description:
+          "Also returns the author (`user`), `comments` and `noteTags`.",
         responses: {
           "200": noteResponse("The note"),
           "400": invalidId,
@@ -239,9 +241,97 @@ export const openapiSpec = {
         },
       },
     },
+    "/notes/{id}/comments": {
+      parameters: [noteId],
+      get: {
+        tags: ["Comments"],
+        summary: "List the comments of a note, oldest first",
+        responses: {
+          "200": {
+            description: "The comments, each with its author",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/Comment" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "400": invalidId,
+          "404": notFound,
+        },
+      },
+      post: {
+        tags: ["Comments"],
+        summary: "Add a comment to a note",
+        description: "The response does not include `user`.",
+        requestBody: noteBody("CommentInput"),
+        responses: {
+          "201": {
+            description: "Comment created",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: { $ref: "#/components/schemas/Comment" },
+                  },
+                },
+              },
+            },
+          },
+          "400": validationFailed,
+          "404": notFound,
+        },
+      },
+    },
   },
   components: {
     schemas: {
+      Comment: {
+        type: "object",
+        required: ["id", "content", "createdAt", "noteId", "userId"],
+        properties: {
+          id: { type: "integer", example: 1 },
+          content: { type: "string", example: "Nice note!" },
+          createdAt: { type: "string", format: "date-time" },
+          noteId: { type: "integer", example: 1 },
+          userId: { type: "integer", example: 1 },
+          user: {
+            type: "object",
+            properties: {
+              id: { type: "integer", example: 1 },
+              name: { type: "string", example: "User One" },
+            },
+          },
+        },
+      },
+      CommentInput: {
+        type: "object",
+        required: ["content", "userId"],
+        properties: {
+          content: {
+            type: "string",
+            minLength: 1,
+            maxLength: 1000,
+            example: "Nice note!",
+          },
+          userId: {
+            type: "integer",
+            minimum: 1,
+            description: "Temporary, until login is added",
+            example: 1,
+          },
+        },
+      },
       Note: {
         type: "object",
         required: ["id", "userId", "title", "content", "isArchived", "createdAt", "updatedAt"],
