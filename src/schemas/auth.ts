@@ -6,3 +6,8 @@ export const registerSchema = z.object({
     password: z.string().min(8, "Password must be at least 8 characters long").max(72, "Password must be at most 72 characters long")
 });
 
+export const loginSchema = z.object({
+    email: z.email("Invalid email address").max(255, "Email must be at most 255 characters long").toLowerCase(),
+    password: z.string().min(1, "Password must be at least 1 character long").max(72, "Password must be at most 72 characters long")
+});
+
