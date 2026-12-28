@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcrypt";
 import { prisma } from "../src/lib/prisma.js";
 
 const users = [
@@ -8,11 +9,14 @@ const users = [
 ];
 const tagNames = ["react", "node", "work"];
 
+// Local sample password, same for every seed user
+const passwordHash = await bcrypt.hash("practice123", 12);
+
 for (const [i, userData] of users.entries()) {
   const user = await prisma.user.upsert({
     where: { email: userData.email },
     update: {},
-    create: userData,
+    create: { ...userData, passwordHash },
   });
 
   const noteCount = await prisma.note.count({ where: { userId: user.id } });
