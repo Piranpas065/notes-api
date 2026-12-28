@@ -193,3 +193,11 @@ Hashing	Thirumba original-ku maatha mudiyaadha text-a maathuradhu	practice123 �
 Encryption	Key irundhaa original-ku thirumba maathalaam	.env key thirudinaa ellaa password-um therinjidum ❌
 Salt	Hash panna munnadi serkura random value	Rendu per practice123 pottaalum vera vera hash
 bcrypt	Password-kaagave purposely slow ah irukkura hashing	bcrypt.hash(password, 12) → 12 perusaana innum slow
+
+## Week 17 Day 2: Login + JWT
+JWT	Server sign panna token: header.payload.signature	Login aana apram kidaikkum, cinema ticket maadhiri
+Payload	Token ulla irukkura data. Encrypted illa, yaarum padikkalaam	{ id: 4, iat, exp } → password poda koodadhu ❌
+Signature	Token-a yaarum maathala nu prove pannum	Oru letter maathinaalum 401
+Bearer token	Header-la anuppura token	Authorization: Bearer <token>
+Secret	Token sign panra key, .env-la mattum	JWT_SECRET. Veliya ponaa endha user maadhiriyum token create pannalaam
+401 / 403	Yaaru nu theriyala / theriyum, aana permission illa	Token illa → 401, normal user admin page → 403
