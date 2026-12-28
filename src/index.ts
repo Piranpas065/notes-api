@@ -8,6 +8,7 @@ import { NotFoundError } from "./errors/AppError.js";
 import swaggerUi from "swagger-ui-express";
 import { openapiSpec } from "./docs/openapi.js";
 import authRouter from './routes/auth.js';
+import cookieParser from "cookie-parser";
 
 const app = express();
  
@@ -18,6 +19,8 @@ app.use(logger);
 app.use(cors());
 
 app.use(express.json()); 
+
+app.use(cookieParser());
 
 app.use("/api/v1/notes", notesRouter);
 
