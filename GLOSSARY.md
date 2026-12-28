@@ -175,3 +175,13 @@ include	Related data-vum serthu edukkum (SQL JOIN maadhiri)	include: { comments:
 select	Thevaiyaana fields mattum edukkum	user: { select: { id: true, name: true } } → email veliya pogaadhu
 connectOrCreate	Irundhaa connect, illana create	note-ku tag podumbodhu: react already irundhaa adhaiye use pannum
 N+1 problem	1 list query + ovvoru item-kum 1 query	50 notes → loop-la 51 queries ❌, include-la 2 queries ✅
+
+## Week 16 Day 4: Transactions, database errors, seed
+Transaction	Pala queries: ellaam success, illana edhuvum save aagaadhu	bulk-archive [1, 2, 9999] → 1, 2-um archive aagaadhu
+Commit / Rollback	Save / cancel panni pazhaya state-ku poradhu	ATM: panam varala na account-la kuraichadhu thirumba varum
+ACID	Atomicity (all or nothing), Consistency (rules break aagaadhu), Isolation (transactions mix aagaadhu), Durability (save aanadhu pogaadhu)	Bank transfer
+P2002 / P2025 / P2003	Prisma errors: duplicate / record illa / foreign key illa	409 / 404 / 400
+409 Conflict	Already irukkura data oda clash	Adhe email-la rendaavadhu user
+migrate dev / migrate deploy	Laptop-la create + run / production-la run mattum	Push panna migration-a edit panna koodadhu, puthusu create pannanum
+Seed script	Sample data podura code	npx prisma db seed → 3 users, 15 notes
+upsert	Irundhaa update, illana create	Seed rendu thadava run pannaalum duplicate aagaadhu
