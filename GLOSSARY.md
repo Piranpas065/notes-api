@@ -169,3 +169,9 @@ skip / take	SQL OFFSET / LIMIT	skip: (page - 1) * limit, take: limit
 contains + insensitive	SQL ILIKE maadhiri search	{ title: { contains: search, mode: "insensitive" } }
 some	Related list-la onnaavadhu match aaganum	noteTags: { some: { tag: { name: tag } } }
 Persistence	Server restart aanaalum data irukkardhu	Array-la azhinjidum ❌, database-la irukkum ✅
+
+## Week 16 Day 3: Relations + N+1
+include	Related data-vum serthu edukkum (SQL JOIN maadhiri)	include: { comments: true }
+select	Thevaiyaana fields mattum edukkum	user: { select: { id: true, name: true } } → email veliya pogaadhu
+connectOrCreate	Irundhaa connect, illana create	note-ku tag podumbodhu: react already irundhaa adhaiye use pannum
+N+1 problem	1 list query + ovvoru item-kum 1 query	50 notes → loop-la 51 queries ❌, include-la 2 queries ✅
