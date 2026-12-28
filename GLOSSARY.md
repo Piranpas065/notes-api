@@ -201,3 +201,13 @@ Signature	Token-a yaarum maathala nu prove pannum	Oru letter maathinaalum 401
 Bearer token	Header-la anuppura token	Authorization: Bearer <token>
 Secret	Token sign panra key, .env-la mattum	JWT_SECRET. Veliya ponaa endha user maadhiriyum token create pannalaam
 401 / 403	Yaaru nu theriyala / theriyum, aana permission illa	Token illa → 401, normal user admin page → 403
+
+## Week 17 Day 3: Cookies, refresh token, logout
+Access token	API-ku use panra short-life token (15 min)	Cinema ticket. Server save pannaadhu, adhanala cancel panna mudiyaadhu
+Refresh token	Puthu access token vaanga mattum use panra long-life token (7 days)	Membership card. Database-la SHA-256 hash
+httpOnly cookie	JavaScript-aala padikka mudiyaadha cookie	localStorage ❌, httpOnly cookie ✅
+secure	HTTPS-la mattum cookie pogum	Production-la true, local-la false
+sameSite	Vera site-la irundhu vara request-ku cookie poradha control pannum	sameSite: "lax"
+XSS	Unga page-la hacker-oda script odradhu	localStorage-la irukkura token-a thirudum
+CSRF	Vera site, user-oda cookie-a use panni request anuppuradhu	sameSite cookie idha kuraikkum
+Rotation	Refresh token use aana odane pazhasa cancel panni puthusu tharadhu	Pazhaya token thirumba anuppinaa 401

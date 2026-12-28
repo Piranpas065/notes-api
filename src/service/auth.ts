@@ -2,6 +2,18 @@ import bcrypt from "bcrypt";
 import { prisma } from "../lib/prisma.js";
 import { UnauthorizedError } from "../errors/AppError.js";
 import jwt from "jsonwebtoken";
+import {
+  generateRefreshToken,
+  hashRefreshToken,
+  REFRESH_TOKEN_MS,
+} from "../utils/refreshToken.js";
+
+function createAccessToken(userId: number) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is missing");
+
+  return jwt.sign({ id: userId }, secret, { expiresIn: "15m" });
+}
 
 export async function registerUser(data: {
   name: string;
@@ -42,30 +54,67 @@ export async function loginUser(data: { email: string; password: string }) {
     throw new UnauthorizedError("Invalid email or password");
   }
 
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET is missing");
+  const accessToken = createAccessToken(user.id);
 
-  const accessToken = jwt.sign(
-    {
-      /* TODO: payload */
-     id: user.id
+  const refreshToken = generateRefreshToken();
+
+  await prisma.refreshToken.create({
+    data: {
+      tokenHash: hashRefreshToken(refreshToken),
+      userId: user.id,
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
     },
-    secret,
-    { expiresIn: "15m" },
-  );
+  });
 
-  return { accessToken };
+  return { accessToken, refreshToken };
 }
 
 export async function getUserById(id: number) {
-    const user = await prisma.user.findUnique({
-        where: { id },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            createdAt: true,
-        },
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+    },
+  });
+  return user;
+}
+
+export async function rotateRefreshToken(oldToken: string) {
+  const tokenHash = hashRefreshToken(oldToken);
+  const newToken = generateRefreshToken();
+
+  const userId = await prisma.$transaction(async (tx) => {
+    const stored = await tx.refreshToken.findUnique({ where: { tokenHash } });
+    if (!stored) throw new UnauthorizedError("Invalid refresh token");
+    // pazhasa cancel: innum cancel aagaadha, expire aagaadha token mattum
+
+    const revoked = await tx.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null, expiresAt: { gt: new Date() } },
+      data: { revokedAt: new Date() },
     });
-    return user;
+    if (revoked.count !== 1) {
+      throw new UnauthorizedError("Invalid refresh token");
+    }
+    await tx.refreshToken.create({
+      data: {
+        tokenHash: hashRefreshToken(newToken),
+        userId: stored.userId,
+        expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+      },
+    });
+
+    return stored.userId;
+  });
+
+  return { accessToken: createAccessToken(userId), refreshToken: newToken };
+}
+
+export async function revokeRefreshToken(token: string) {
+  await prisma.refreshToken.updateMany({
+    where: { tokenHash: hashRefreshToken(token), revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
 }
