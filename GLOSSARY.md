@@ -185,3 +185,11 @@ P2002 / P2025 / P2003	Prisma errors: duplicate / record illa / foreign key illa	
 migrate dev / migrate deploy	Laptop-la create + run / production-la run mattum	Push panna migration-a edit panna koodadhu, puthusu create pannanum
 Seed script	Sample data podura code	npx prisma db seed → 3 users, 15 notes
 upsert	Irundhaa update, illana create	Seed rendu thadava run pannaalum duplicate aagaadhu
+
+## Week 17 Day 1: Password hashing + register
+Authentication	Neenga yaaru nu check panradhu	Login: email + password
+Authorization	Ungalukku idhu seiya permission irukkaa nu check panradhu	Admin mattum ellaa users-ayum paakkalaam
+Hashing	Thirumba original-ku maatha mudiyaadha text-a maathuradhu	practice123 → $2b$12$... Password-ku idhu dhaan
+Encryption	Key irundhaa original-ku thirumba maathalaam	.env key thirudinaa ellaa password-um therinjidum ❌
+Salt	Hash panna munnadi serkura random value	Rendu per practice123 pottaalum vera vera hash
+bcrypt	Password-kaagave purposely slow ah irukkura hashing	bcrypt.hash(password, 12) → 12 perusaana innum slow

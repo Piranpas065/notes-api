@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { NotFoundError } from "./errors/AppError.js";
 import swaggerUi from "swagger-ui-express";
 import { openapiSpec } from "./docs/openapi.js";
+import authRouter from './routes/auth.js';
 
 const app = express();
  
@@ -19,6 +20,8 @@ app.use(cors());
 app.use(express.json()); 
 
 app.use("/api/v1/notes", notesRouter);
+
+app.use("/api/v1/auth", authRouter);
 
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });
