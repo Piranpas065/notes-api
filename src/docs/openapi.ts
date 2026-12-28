@@ -67,6 +67,16 @@ const validationFailed = {
           summary: "Body is not valid JSON",
           value: invalidJson,
         },
+        unknownReference: {
+          summary: "userId does not exist (POST only)",
+          value: {
+            success: false,
+            error: {
+              code: "INVALID_REFERENCE",
+              message: "A related record does not exist",
+            },
+          },
+        },
       },
     },
   },
@@ -191,6 +201,44 @@ export const openapiSpec = {
         responses: {
           "201": noteResponse("Note created"),
           "400": validationFailed,
+        },
+      },
+    },
+    "/notes/bulk-archive": {
+      post: {
+        tags: ["Notes"],
+        summary: "Archive several notes at once",
+        description:
+          "Runs in a transaction. If any ID does not exist, no note is archived.",
+        requestBody: noteBody("BulkArchiveInput"),
+        responses: {
+          "200": {
+            description: "All the notes were archived",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "object",
+                      properties: {
+                        archivedCount: { type: "integer", example: 2 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "400": validationFailed,
+          "404": errorResponse("At least one note does not exist", {
+            success: false,
+            error: {
+              code: "NOT_FOUND",
+              message: "One or more notes not found",
+            },
+          }),
         },
       },
     },
@@ -403,6 +451,19 @@ export const openapiSpec = {
           tags: { type: "array", maxItems: 5, items: { type: "string" } },
         },
       },
+      BulkArchiveInput: {
+        type: "object",
+        required: ["ids"],
+        properties: {
+          ids: {
+            type: "array",
+            minItems: 1,
+            maxItems: 100,
+            items: { type: "integer", minimum: 1 },
+            example: [1, 2],
+          },
+        },
+      },
       PageMeta: {
         type: "object",
         properties: {
@@ -426,6 +487,8 @@ export const openapiSpec = {
                   "VALIDATION_ERROR",
                   "INVALID_JSON",
                   "NOT_FOUND",
+                  "CONFLICT",
+                  "INVALID_REFERENCE",
                   "INTERNAL_SERVER_ERROR",
                 ],
               },

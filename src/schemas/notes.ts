@@ -36,3 +36,7 @@ export const noteIdParamSchema = z.object({
 });
 
 export type NoteIdParams = z.infer<typeof noteIdParamSchema>;
+
+export const bulkArchiveSchema = z.object({
+  ids: z.array(z.number().int().min(1).max(2147483647)).min(1).max(100),
+});

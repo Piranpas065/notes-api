@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError, ValidationError } from "../errors/AppError.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof AppError) {
@@ -21,6 +22,21 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
         message: "Invalid JSON payload",
       },
     });
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    const dbErrors: Record<string, { status: number; code: string; message: string }> = {
+      P2002: { status: 409, code: "CONFLICT", message: "This value already exists" },
+      P2025: { status: 404, code: "NOT_FOUND", message: "Record not found" },
+      P2003: { status: 400, code: "INVALID_REFERENCE", message: "A related record does not exist" },
+    };
+    const known = dbErrors[err.code];
+    if (known) {
+      return res.status(known.status).json({
+        success: false,
+        error: { code: known.code, message: known.message },
+      });
+    }
   }
 
   console.error(err);

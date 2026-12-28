@@ -2,6 +2,7 @@ import type { ListNotesQuery } from "../schemas/notes.js";
 import { pool } from "../lib/db.js";
 import { prisma } from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 export async function findAllNotes(query: ListNotesQuery) {
   const { search, tag, page, limit, sort } = query;
@@ -111,4 +112,21 @@ export async function getNoteByIdFromDb(id: number) {
   const result = await pool.query("SELECT * FROM notes WHERE id = $1", [id]);
 
   return result.rows[0];
+}
+
+export async function bulkArchiveNotes(ids: number[]) {
+  const uniqueIds = [...new Set(ids)];
+
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.note.updateMany({
+      where: { id: { in: uniqueIds } },
+      data: { isArchived: true },
+    });
+
+    if (result.count !== uniqueIds.length) {
+      throw new NotFoundError("One or more notes not found");
+    }
+
+    return result.count;
+  });
 }
