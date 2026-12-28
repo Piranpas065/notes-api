@@ -83,3 +83,20 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
 - [ ] **Unit test vs integration test?**
   - Unit = oru function thaniya. Integration = pala parts sernthu velai seiyudha
   - Integration test "pala unit tests" illa
+
+## Week 16: Prisma + transactions (Dec 28 test)
+
+- [ ] **Transaction na enna? Yen venum?**
+  - Ellaam success (commit), illana edhuvum save aagaadhu (rollback)
+  - `bulk-archive [1, 2, 9999]`: 9999 illa, adhanala 1, 2-um archive aagaadhu
+
+- [ ] **Migration na enna? Push panna migration-a yen edit panna koodadhu?**
+  - Database change-a record panra SQL file. Database-oda history
+  - Already run aana migration thirumba run aagaadhu. Maathanum na puthu migration
+
+- [ ] **N+1: 100 notes-ku loop-la evlo query? Fix enna?**
+  - 100 + 1 = 101. Loop-a eduthuttu `include` use pannanum → 2 query
+
+- [ ] **Ovvoru request-kum `new PrismaClient()` potta enna problem?**
+  - Ovvoru client-um thani connections open pannum. PostgreSQL limit (default 100) thaandi error varum
+  - Oru client mattum create panni reuse pannanum

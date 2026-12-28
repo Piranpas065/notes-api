@@ -6,6 +6,7 @@ import { validateParams } from "../middleware/validate.js";
 import { noteIdParamSchema } from "../schemas/notes.js";
 import * as commentsController from "../controller/comments.js";
 import { createCommentSchema } from "../schemas/comments.js";
+import { bulkArchiveSchema } from "../schemas/notes.js";
 
 const router = Router();
 
@@ -17,5 +18,6 @@ router.delete("/:id", validateParams(noteIdParamSchema), notesController.deleteN
 router.patch("/:id", validateParams(noteIdParamSchema), validate(patchNoteSchema), notesController.patchNote);
 router.get("/:id/comments", validateParams(noteIdParamSchema), commentsController.getComments);
 router.post("/:id/comments", validateParams(noteIdParamSchema), validate(createCommentSchema), commentsController.createComment);
+router.post("/bulk-archive", validate(bulkArchiveSchema), notesController.bulkArchiveNotes);
 
 export default router;

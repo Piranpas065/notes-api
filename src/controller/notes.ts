@@ -70,3 +70,9 @@ export async function deleteNote(req: Request<{ id: string }>, res: Response) {
 
   res.status(204).send();
 }
+
+export async function bulkArchiveNotes(req: Request, res: Response) {
+  const { ids } = req.body;
+  const archivedCount = await notesService.bulkArchiveNotes(ids);
+  sendSuccess(res, { archivedCount }, 200);
+}
