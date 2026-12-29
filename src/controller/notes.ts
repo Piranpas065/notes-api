@@ -9,7 +9,7 @@ export async function getNotes(req: Request, res: Response) {
   const query = res.locals.query as ListNotesQuery;
   const { page, limit } = query;
 
-  const { items, total } = await notesService.findAllNotes(query);
+  const { items, total } = await notesService.findAllNotes(req.user!.id, query);
 
   const totalPages = Math.ceil(total / limit);
 
@@ -23,7 +23,7 @@ export async function getNotes(req: Request, res: Response) {
 
 export async function getNoteById(req: Request<{ id: string }>, res: Response) {
  const { id } = res.locals.params as NoteIdParams;
- const note = await notesService.findNoteById(id);
+ const note = await notesService.findNoteById(id, req.user!.id);
   if (!note) {
     throw new NotFoundError("Note not found");
   }
@@ -31,9 +31,14 @@ export async function getNoteById(req: Request<{ id: string }>, res: Response) {
 }
 
 export async function createNote(req: Request, res: Response) {
-  const { title, content, userId, tags } = req.body;
+  const { title, content, tags } = req.body;
 
-  const newNote = await notesService.createNote({ title, content, userId, tags });
+  const newNote = await notesService.createNote({
+    title,
+    content,
+    tags,
+    userId: req.user!.id,
+  });
 
   sendSuccess(res, newNote, 201);
 }
@@ -42,7 +47,7 @@ export async function updateNote(req: Request<{ id: string }>, res: Response) {
   const { id } = res.locals.params as NoteIdParams;
   const { title, content } = req.body;
 
-  const updatedNote = await notesService.updateNote(id, { title, content });
+  const updatedNote = await notesService.updateNote(id, req.user!.id, { title, content });
   if (!updatedNote) {
     throw new NotFoundError("Note not found");
   }
@@ -53,7 +58,7 @@ export async function patchNote(req: Request<{ id: string }>, res: Response) {
   const { id } = res.locals.params as NoteIdParams;
   const { title, content } = req.body;
 
-  const patchedNote = await notesService.patchNote(id, { title, content });
+  const patchedNote = await notesService.patchNote(id, req.user!.id, { title, content });
   if (!patchedNote) {
     throw new NotFoundError("Note not found");
   }
@@ -63,7 +68,7 @@ export async function patchNote(req: Request<{ id: string }>, res: Response) {
 export async function deleteNote(req: Request<{ id: string }>, res: Response) {
    const { id } = res.locals.params as NoteIdParams;
 
-  const deleted = await notesService.deleteNote(id);
+  const deleted = await notesService.deleteNote(id, req.user!.id);
   if (!deleted) {
     throw new NotFoundError("Note not found");
   }
@@ -73,6 +78,6 @@ export async function deleteNote(req: Request<{ id: string }>, res: Response) {
 
 export async function bulkArchiveNotes(req: Request, res: Response) {
   const { ids } = req.body;
-  const archivedCount = await notesService.bulkArchiveNotes(ids);
+  const archivedCount = await notesService.bulkArchiveNotes(ids, req.user!.id);
   sendSuccess(res, { archivedCount }, 200);
 }

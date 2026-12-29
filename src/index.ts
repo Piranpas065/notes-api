@@ -8,6 +8,7 @@ import { NotFoundError } from "./errors/AppError.js";
 import swaggerUi from "swagger-ui-express";
 import { openapiSpec } from "./docs/openapi.js";
 import authRouter from './routes/auth.js';
+import adminRouter from './routes/admin.js';
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -25,6 +26,8 @@ app.use(cookieParser());
 app.use("/api/v1/notes", notesRouter);
 
 app.use("/api/v1/auth", authRouter);
+
+app.use("/api/v1/admin", adminRouter);
 
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });

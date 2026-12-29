@@ -7,8 +7,11 @@ import { noteIdParamSchema } from "../schemas/notes.js";
 import * as commentsController from "../controller/comments.js";
 import { createCommentSchema } from "../schemas/comments.js";
 import { bulkArchiveSchema } from "../schemas/notes.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 
 const router = Router();
+
+router.use(requireAuth);
 
 router.get("/", validateQuery(listNotesQuerySchema), notesController.getNotes);
 router.get("/:id", validateParams(noteIdParamSchema), notesController.getNoteById);

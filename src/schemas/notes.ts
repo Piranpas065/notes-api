@@ -11,9 +11,7 @@ export const noteBodySchema = z.object({
     .max(5, "Tags must be an array of at most 5 strings"),
 });
 
-export const createNoteSchema = noteBodySchema.extend({
-  userId: z.number().int().min(1),
-});
+export const createNoteSchema = noteBodySchema;
 
 export const updateNoteSchema = noteBodySchema;
 

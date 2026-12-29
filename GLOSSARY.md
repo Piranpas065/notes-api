@@ -211,3 +211,11 @@ sameSite	Vera site-la irundhu vara request-ku cookie poradha control pannum	same
 XSS	Unga page-la hacker-oda script odradhu	localStorage-la irukkura token-a thirudum
 CSRF	Vera site, user-oda cookie-a use panni request anuppuradhu	sameSite cookie idha kuraikkum
 Rotation	Refresh token use aana odane pazhasa cancel panni puthusu tharadhu	Pazhaya token thirumba anuppinaa 401
+
+## Week 17 Day 4: Ownership + roles
+Ownership check	Indha note indha user-odadhaa nu paakkuradhu	findFirst({ where: { id, userId } })
+IDOR	URL-la ID maathi mathavanga data-va paakka mudiyura bug	Ravi GET /notes/1 (Anu note) → 404 varanum
+RBAC	Role vachu permission kudukkuradhu	requireRole("ADMIN") → normal user-ku 403
+Least privilege	Thevaiyaana permission mattum kudukkuradhu	Puthu user default role USER, ADMIN illa
+Enum	Kudutha values-la onnu mattum varalaam	enum Role { USER ADMIN }
+404 vs 403 (ownership)	Mathavanga note-ku 404, note irukku nu kooda theriya koodadhu	403 anuppinaa note irukku nu therinjidum
