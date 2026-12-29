@@ -219,3 +219,12 @@ RBAC	Role vachu permission kudukkuradhu	requireRole("ADMIN") → normal user-ku 
 Least privilege	Thevaiyaana permission mattum kudukkuradhu	Puthu user default role USER, ADMIN illa
 Enum	Kudutha values-la onnu mattum varalaam	enum Role { USER ADMIN }
 404 vs 403 (ownership)	Mathavanga note-ku 404, note irukku nu kooda theriya koodadhu	403 anuppinaa note irukku nu therinjidum
+
+## Week 18 Day 1: Helmet, CORS, rate limiting
+Security headers	Browser-ku "idha allow pannu, idha pannadha" nu solra response headers	X-Content-Type-Options: nosniff
+Helmet	Security headers-a set panra Express package	app.use(helmet())
+Origin	Protocol + domain + port. Onnu maarinaalum vera origin	http://localhost:3000 vs http://localhost:5173 → vera origin
+CORS	Vera origin page, unga API response-a padikkalaamaa nu browser check panradhu	Browser rule mattum. Postman, curl follow pannaadhu
+Rate limiting	Oru neram-la evlo requests nu limit	Login: 15 min-ku 10 tries, thaandinaa 429
+Brute force	Password-a thirumba thirumba guess panradhu	1000 passwords try panradhu → rate limiting idha slow pannum
+Fail fast	Problem irundhaa start aagum bodhe niruthuradhu	JWT_SECRET illana server start aagaadhu
