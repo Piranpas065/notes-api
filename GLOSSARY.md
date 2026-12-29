@@ -243,3 +243,10 @@ Integration test	Route + middleware + database serthu test	POST /auth/login → 
 Supertest	Express app-ku test-la irundhu request anuppura tool	request(app).post("/api/v1/auth/login")
 Test database	Tests-ku mattum thani database	notes_test. Illana tests real data-va delete pannidum
 Test isolation	Oru test innoru test-a affect pannaadhadhu	beforeEach-la users ellaam delete
+
+## Week 18 Day 4: Ownership, error, transaction tests
+Happy path	Ellaam correct ah pona flow	Rendu note-um archive aagi 200
+Edge case	Apoorvamaa vara / limit-la irukkura case	Kadaisi page, page=0
+Regression test	Fix panna bug thirumba varaama paathukkura test	200kb body-ku 500 illa, 413
+Test helper	Tests-la repeat aagura code-ku function	createUser(), loginAs(user), createNote(user)
+Coverage	Evlo code tests-la run aachu nu %	100% irundhaalum bugs irukkalaam
