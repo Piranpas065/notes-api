@@ -9,6 +9,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       error: {
         code: err.code,
         message: err.message,
+        requestId: req.id,
         ...(err instanceof ValidationError && { details: err.details }),
       },
     });
@@ -20,6 +21,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       error: {
         code: "INVALID_JSON",
         message: "Invalid JSON payload",
+        requestId: req.id,
       },
     });
   }
@@ -30,6 +32,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       error: {
         code: "PAYLOAD_TOO_LARGE",
         message: "Request body is too large",
+        requestId: req.id,
       },
     });
   }
@@ -44,17 +47,19 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     if (known) {
       return res.status(known.status).json({
         success: false,
-        error: { code: known.code, message: known.message },
+        error: { code: known.code, message: known.message, requestId: req.id },
       });
     }
   }
 
-  console.error(err);
+  // The user gets a general message. The stack trace goes to the log only
+  req.log.error({ err }, "Unhandled error");
   return res.status(500).json({
     success: false,
     error: {
       code: "INTERNAL_SERVER_ERROR",
       message: "Something went wrong",
+      requestId: req.id,
     },
   });
 }

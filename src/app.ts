@@ -2,7 +2,9 @@ import "./config/env.js";
 import express from 'express';
 import notesRouter from './routes/notes.js';
 import cors from 'cors';
-import { logger } from "./middleware/logger.js";
+import { logger } from "./lib/logger.js";
+import { prisma } from "./lib/prisma.js";
+import { createRequestLogger } from "./middleware/requestLogger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { NotFoundError } from "./errors/AppError.js";
 import swaggerUi from "swagger-ui-express";
@@ -17,7 +19,7 @@ export const app = express();
 
 app.use(helmet());
 
-app.use(logger);
+app.use(createRequestLogger(logger));
 
 app.use(
   cors({
@@ -38,8 +40,15 @@ app.use("/api/v1/auth", authRouter);
 
 app.use("/api/v1/admin", adminRouter);
 
-app.get("/health", (req, res) => {
-    res.status(200).json({ status: "ok" });
+// Checks the database too, because the API cannot work without it
+app.get("/health", async (req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.status(200).json({ status: "ok", database: "ok" });
+    } catch (err) {
+        req.log.error({ err }, "Health check failed");
+        res.status(503).json({ status: "error", database: "down" });
+    }
 });
 
 app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec));

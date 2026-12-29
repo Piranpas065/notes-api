@@ -85,7 +85,8 @@ describe("POST /auth/login", () => {
       .send({ email: "nobody@test.com", password: user.password });
 
     expect(unknownEmail.status).toBe(401);
-    expect(unknownEmail.body).toEqual(wrongPassword.body);
+    expect(unknownEmail.body.error.code).toBe(wrongPassword.body.error.code);
+    expect(unknownEmail.body.error.message).toBe(wrongPassword.body.error.message);
   });
 });
 
