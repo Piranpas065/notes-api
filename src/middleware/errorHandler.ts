@@ -24,6 +24,16 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     });
   }
 
+  if (err instanceof Error && "type" in err && err.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "Request body is too large",
+      },
+    });
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     const dbErrors: Record<string, { status: number; code: string; message: string }> = {
       P2002: { status: 409, code: "CONFLICT", message: "This value already exists" },
