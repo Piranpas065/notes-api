@@ -228,3 +228,11 @@ CORS	Vera origin page, unga API response-a padikkalaamaa nu browser check panrad
 Rate limiting	Oru neram-la evlo requests nu limit	Login: 15 min-ku 10 tries, thaandinaa 429
 Brute force	Password-a thirumba thirumba guess panradhu	1000 passwords try panradhu → rate limiting idha slow pannum
 Fail fast	Problem irundhaa start aagum bodhe niruthuradhu	JWT_SECRET illana server start aagaadhu
+
+
+## Week 18 Day 2: OWASP Top 10
+OWASP Top 10	Web apps-la adhigamaa vara security problems list	Broken access control, Injection
+Broken access control	Permission illaadhavanga data-va access panradhu	User A, User B note-a paakkuradhu (IDOR)
+Injection	User input code / SQL ah run aagaradhu	Search-la ' OR 1=1 -- → normal text ah dhaan search aaganum
+Mass assignment	Client anuppura ellaa fields-ayum appadiye save panradhu	Register-la role: "ADMIN" anuppi admin aagaradhu
+Dependency vulnerability	Neenga use panra package-la irukkura security problem	npm audit kaattum
