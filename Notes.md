@@ -40,3 +40,9 @@ Q: Postman-la work aagudhu, browser-la CORS error varudhu. Yen?
 A: Postman oru tool, browser illa. CORS browser mattum check panra rule. Server Access-Control-Allow-Origin
    header-la page-oda origin-a allow pannalana, browser response-a JavaScript-ku kudukkaadhu.
    Postman-kum andha header varum, aana adhu check pannaadhu. Adhanaala CORS auth-ku badhil illa.
+
+<!-- Week 18 Day 2: Inniku kelvi -->
+Q: Mass assignment na enna? Unga API-la enga vandhirukkalaam?
+A: Request body-la user kudukkura ellaa fields-ayum appadiye database-la save / update panradhu.
+   Register-la (role: "ADMIN") and note update-la (userId: 5) vandhirukkalaam.
+   Fix: data: req.body podaama, allow panna fields mattum edukkanum.
