@@ -123,6 +123,29 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
 - [ ] **`role: "ADMIN"` anuppuna edhu thadukkum?**
   - Register body-la vandhaa Zod schema (`role`-a edukkaadhu). Token-la maathinaa signature (`401`)
 
+## Week 18 revision test (3.5 / 8)
+
+- [ ] **CORS edha thadukkum, edha thadukkaadhu?**
+  - Vera origin page, response-a padikkuradha **browser** thadukkum. Server illa
+  - Postman, `curl`-a thadukkaadhu. Real protection auth dhaan
+
+- [ ] **Rate limiting login-ku yen venum?**
+  - Brute force (password-a thirumba thirumba guess panradhu) thadukka. Thaandinaa `429`
+
+- [ ] **Test-ku thani database yen?**
+  - Speed-ku illa. Tests ellaa users-ayum delete pannum, real data poida koodadhu
+  - Ovvoru test-um clean database-la start aaganum
+
+- [ ] **`app.ts`, `server.ts` yen pirikkanum?**
+  - `app.ts` app-a create pannum, `server.ts` port open pannum
+  - Tests port open pannaama app-a neradiyaa test pannalaam
+
+- [ ] **Logs-la enna poda koodadhu?**
+  - Password, token, cookie, secret keys, card maadhiri private data. Pino-la `redact`
+
+- [ ] **User "error varudhu" nu sonnaa epdi kandupidikkanum?**
+  - `requestId` kekkanum → log-la adha thedanum → file, line, stack trace paakkanum → fix → regression test
+
 ## Adutha revision-la pannanum (Dec 28-la meedhi vechadhu)
 
 **1. Paakkaama ezhudhanum** (`service/notes.ts` paakkaama, puthu file-la):

@@ -250,3 +250,11 @@ Edge case	Apoorvamaa vara / limit-la irukkura case	Kadaisi page, page=0
 Regression test	Fix panna bug thirumba varaama paathukkura test	200kb body-ku 500 illa, 413
 Test helper	Tests-la repeat aagura code-ku function	createUser(), loginAs(user), createNote(user)
 Coverage	Evlo code tests-la run aachu nu %	100% irundhaalum bugs irukkalaam
+
+## Week 18 Day 5: Logging
+Structured logging	Logs-a JSON ah ezhudhuradhu, search panna easy	{"level":50,"req":{"id":"..."},"msg":"Unhandled error"}
+Pino	Fast ah irukkura Node logger	logger.info("Server is running")
+Log level	Mukkiyathuvam: debug, info, warn, error	2xx → info, 4xx → warn, 5xx → error
+Request ID	Ovvoru request-kum unique ID, adhoda logs-a kandupidikka	X-Request-Id header, error.requestId
+Redaction	Logs-la secrets-a maraikkiradhu	"authorization":"[Redacted]"
+Health check	Server nallaa irukkaa nu solra route	GET /health → SELECT 1, database off na 503

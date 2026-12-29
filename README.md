@@ -55,7 +55,7 @@ You need Node.js and Docker.
    npm run dev
    ```
 
-The API runs at `http://localhost:3000/api/v1`. The docs are at `http://localhost:3000/api/v1/docs`.
+The API runs at `http://localhost:3000/api/v1`. The docs are at `http://localhost:3000/api/v1/docs`. `GET /health` returns `503` when the database is down.
 
 The seed adds these users for local testing only. The password for all of them is `practice123`.
 
@@ -143,4 +143,5 @@ sequenceDiagram
 - A refresh token works once. Using it revokes it and creates a new one.
 - The user id comes from the access token, never from the request body.
 - A note that belongs to another user returns `404`, so its existence is not revealed.
+- Logs never contain passwords, tokens or cookies. A `500` response shows only a general message and a `requestId`. The stack trace is in the log under the same ID.
 - Access tokens are not stored, so one can still work for up to 15 minutes after logout.
