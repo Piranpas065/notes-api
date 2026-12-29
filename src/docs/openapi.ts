@@ -1,5 +1,5 @@
 // OpenAPI 3.0 spec for the notes API, served by Swagger UI at /api/v1/docs.
-// Keep it in step with src/schemas/notes.ts and the controllers.
+// Keep it in step with src/schemas and the controllers.
 
 const noteId = {
   name: "id",
@@ -19,7 +19,7 @@ const errorResponse = (description: string, example: object) => ({
   },
 });
 
-const notFound = errorResponse("Note not found", {
+const notFound = errorResponse("Note does not exist or belongs to another user", {
   success: false,
   error: { code: "NOT_FOUND", message: "Note not found" },
 });
@@ -67,20 +67,62 @@ const validationFailed = {
           summary: "Body is not valid JSON",
           value: invalidJson,
         },
-        unknownReference: {
-          summary: "userId does not exist (POST only)",
-          value: {
-            success: false,
-            error: {
-              code: "INVALID_REFERENCE",
-              message: "A related record does not exist",
-            },
+      },
+    },
+  },
+};
+
+const unauthorized = errorResponse("Access token is missing, invalid or expired", {
+  success: false,
+  error: { code: "UNAUTHORIZED", message: "Invalid or expired token" },
+});
+
+const invalidRefreshToken = errorResponse(
+  "Refresh token is missing, expired, already used or logged out",
+  {
+    success: false,
+    error: { code: "UNAUTHORIZED", message: "Invalid refresh token" },
+  },
+);
+
+const userResponse = (description: string) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: true },
+          data: { $ref: "#/components/schemas/User" },
+        },
+      },
+    },
+  },
+});
+
+const tokenResponse = (description: string) => ({
+  description,
+  headers: {
+    "Set-Cookie": {
+      description: "`refreshToken`, an httpOnly cookie that lasts 7 days",
+      schema: { type: "string" },
+    },
+  },
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        properties: {
+          success: { type: "boolean", example: true },
+          data: {
+            type: "object",
+            properties: { accessToken: { type: "string", example: "eyJhbGci..." } },
           },
         },
       },
     },
   },
-};
+});
 
 const noteResponse = (description: string) => ({
   description,
@@ -97,7 +139,7 @@ const noteResponse = (description: string) => ({
   },
 });
 
-const noteBody = (schemaName: string) => ({
+const jsonBody = (schemaName: string) => ({
   required: true,
   content: {
     "application/json": {
@@ -115,12 +157,122 @@ export const openapiSpec = {
       "Every success response is `{ success: true, data }`. Every error response is `{ success: false, error: { code, message, details? } }`.",
   },
   servers: [{ url: "/api/v1" }],
-  tags: [{ name: "Notes" }, { name: "Comments" }],
+  tags: [
+    { name: "Auth" },
+    { name: "Notes" },
+    { name: "Comments" },
+    { name: "Admin" },
+  ],
+  // Every route needs a Bearer token unless it sets its own `security`.
+  security: [{ bearerAuth: [] }],
   paths: {
+    "/auth/register": {
+      post: {
+        tags: ["Auth"],
+        summary: "Create an account",
+        description: "New users always get the `USER` role. A `role` in the body is ignored.",
+        security: [],
+        requestBody: jsonBody("RegisterInput"),
+        responses: {
+          "201": userResponse("Account created"),
+          "400": validationFailed,
+          "409": errorResponse("Email is already used", {
+            success: false,
+            error: { code: "CONFLICT", message: "This value already exists" },
+          }),
+        },
+      },
+    },
+    "/auth/login": {
+      post: {
+        tags: ["Auth"],
+        summary: "Log in",
+        description:
+          "Copy `accessToken` into the Authorize button. It lasts 15 minutes.",
+        security: [],
+        requestBody: jsonBody("LoginInput"),
+        responses: {
+          "200": tokenResponse("Logged in"),
+          "400": validationFailed,
+          "401": errorResponse("Wrong email or password (same message for both)", {
+            success: false,
+            error: { code: "UNAUTHORIZED", message: "Invalid email or password" },
+          }),
+        },
+      },
+    },
+    "/auth/refresh": {
+      post: {
+        tags: ["Auth"],
+        summary: "Get a new access token",
+        description:
+          "Uses the refresh token cookie. The old refresh token is revoked and a new one is set.",
+        security: [{ refreshCookie: [] }],
+        responses: {
+          "200": tokenResponse("New access token and refresh token"),
+          "401": invalidRefreshToken,
+        },
+      },
+    },
+    "/auth/logout": {
+      post: {
+        tags: ["Auth"],
+        summary: "Log out",
+        description:
+          "Revokes the refresh token and clears the cookie. An access token that was already given still works until it expires.",
+        security: [{ refreshCookie: [] }, {}],
+        responses: {
+          "204": { description: "Logged out. The response has no body." },
+        },
+      },
+    },
+    "/auth/me": {
+      get: {
+        tags: ["Auth"],
+        summary: "Get the logged-in user",
+        responses: {
+          "200": userResponse("The logged-in user"),
+          "401": unauthorized,
+        },
+      },
+    },
+    "/admin/users": {
+      get: {
+        tags: ["Admin"],
+        summary: "List all users (admin only)",
+        responses: {
+          "200": {
+            description: "All users with their role",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/AdminUser" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "401": unauthorized,
+          "403": errorResponse("Logged in, but not an admin", {
+            success: false,
+            error: {
+              code: "FORBIDDEN",
+              message: "You are not authorized to access this resource",
+            },
+          }),
+        },
+      },
+    },
     "/notes": {
       get: {
         tags: ["Notes"],
-        summary: "List notes, one page at a time",
+        summary: "List your notes, one page at a time",
         description:
           "Filters run first, then `total` is counted, then the list is sorted and one page is taken.",
         parameters: [
@@ -190,6 +342,7 @@ export const openapiSpec = {
               },
             },
           }),
+          "401": unauthorized,
         },
       },
       post: {
@@ -197,10 +350,11 @@ export const openapiSpec = {
         summary: "Create a note",
         description:
           "Fields that are not in the schema, such as `isAdmin`, are ignored. Tags that do not exist yet are created.",
-        requestBody: noteBody("NoteCreate"),
+        requestBody: jsonBody("NoteInput"),
         responses: {
           "201": noteResponse("Note created"),
           "400": validationFailed,
+          "401": unauthorized,
         },
       },
     },
@@ -209,8 +363,8 @@ export const openapiSpec = {
         tags: ["Notes"],
         summary: "Archive several notes at once",
         description:
-          "Runs in a transaction. If any ID does not exist, no note is archived.",
-        requestBody: noteBody("BulkArchiveInput"),
+          "Runs in a transaction. If any ID does not exist or is not your note, no note is archived.",
+        requestBody: jsonBody("BulkArchiveInput"),
         responses: {
           "200": {
             description: "All the notes were archived",
@@ -232,7 +386,8 @@ export const openapiSpec = {
             },
           },
           "400": validationFailed,
-          "404": errorResponse("At least one note does not exist", {
+          "401": unauthorized,
+          "404": errorResponse("At least one note does not exist or is not yours", {
             success: false,
             error: {
               code: "NOT_FOUND",
@@ -252,6 +407,7 @@ export const openapiSpec = {
         responses: {
           "200": noteResponse("The note"),
           "400": invalidId,
+          "401": unauthorized,
           "404": notFound,
         },
       },
@@ -260,10 +416,11 @@ export const openapiSpec = {
         summary: "Replace a note",
         description:
           "All fields are required. Fields you leave out are not kept.",
-        requestBody: noteBody("NoteInput"),
+        requestBody: jsonBody("NoteInput"),
         responses: {
           "200": noteResponse("Note replaced"),
           "400": validationFailed,
+          "401": unauthorized,
           "404": notFound,
         },
       },
@@ -272,10 +429,11 @@ export const openapiSpec = {
         summary: "Update some fields of a note",
         description:
           "Only the fields you send change. The others stay as they are.",
-        requestBody: noteBody("NotePatch"),
+        requestBody: jsonBody("NotePatch"),
         responses: {
           "200": noteResponse("Note updated"),
           "400": validationFailed,
+          "401": unauthorized,
           "404": notFound,
         },
       },
@@ -285,6 +443,7 @@ export const openapiSpec = {
         responses: {
           "204": { description: "Note deleted. The response has no body." },
           "400": invalidId,
+          "401": unauthorized,
           "404": notFound,
         },
       },
@@ -313,6 +472,7 @@ export const openapiSpec = {
             },
           },
           "400": invalidId,
+          "401": unauthorized,
           "404": notFound,
         },
       },
@@ -320,7 +480,7 @@ export const openapiSpec = {
         tags: ["Comments"],
         summary: "Add a comment to a note",
         description: "The response does not include `user`.",
-        requestBody: noteBody("CommentInput"),
+        requestBody: jsonBody("CommentInput"),
         responses: {
           "201": {
             description: "Comment created",
@@ -337,13 +497,77 @@ export const openapiSpec = {
             },
           },
           "400": validationFailed,
+          "401": unauthorized,
           "404": notFound,
         },
       },
     },
   },
   components: {
+    securitySchemes: {
+      bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      refreshCookie: { type: "apiKey", in: "cookie", name: "refreshToken" },
+    },
     schemas: {
+      RegisterInput: {
+        type: "object",
+        required: ["name", "email", "password"],
+        properties: {
+          name: { type: "string", minLength: 1, maxLength: 100, example: "Meena" },
+          email: {
+            type: "string",
+            format: "email",
+            maxLength: 255,
+            example: "meena@example.com",
+          },
+          password: {
+            type: "string",
+            format: "password",
+            minLength: 8,
+            maxLength: 72,
+            example: "practice123",
+          },
+        },
+      },
+      LoginInput: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: {
+            type: "string",
+            format: "email",
+            maxLength: 255,
+            example: "anu@test.com",
+          },
+          password: {
+            type: "string",
+            format: "password",
+            minLength: 1,
+            maxLength: 72,
+            example: "practice123",
+          },
+        },
+      },
+      User: {
+        type: "object",
+        required: ["id", "name", "email", "createdAt"],
+        properties: {
+          id: { type: "integer", example: 1 },
+          name: { type: "string", example: "Meena" },
+          email: { type: "string", example: "meena@example.com" },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      AdminUser: {
+        allOf: [
+          { $ref: "#/components/schemas/User" },
+          {
+            type: "object",
+            required: ["role"],
+            properties: { role: { type: "string", enum: ["USER", "ADMIN"] } },
+          },
+        ],
+      },
       Comment: {
         type: "object",
         required: ["id", "content", "createdAt", "noteId", "userId"],
@@ -364,19 +588,13 @@ export const openapiSpec = {
       },
       CommentInput: {
         type: "object",
-        required: ["content", "userId"],
+        required: ["content"],
         properties: {
           content: {
             type: "string",
             minLength: 1,
             maxLength: 1000,
             example: "Nice note!",
-          },
-          userId: {
-            type: "integer",
-            minimum: 1,
-            description: "Temporary, until login is added",
-            example: 1,
           },
         },
       },
@@ -419,23 +637,6 @@ export const openapiSpec = {
             example: ["study"],
           },
         },
-      },
-      NoteCreate: {
-        allOf: [
-          { $ref: "#/components/schemas/NoteInput" },
-          {
-            type: "object",
-            required: ["userId"],
-            properties: {
-              userId: {
-                type: "integer",
-                minimum: 1,
-                description: "Temporary, until login is added",
-                example: 1,
-              },
-            },
-          },
-        ],
       },
       NotePatch: {
         type: "object",
@@ -486,6 +687,8 @@ export const openapiSpec = {
                 enum: [
                   "VALIDATION_ERROR",
                   "INVALID_JSON",
+                  "UNAUTHORIZED",
+                  "FORBIDDEN",
                   "NOT_FOUND",
                   "CONFLICT",
                   "INVALID_REFERENCE",

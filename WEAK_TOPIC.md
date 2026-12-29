@@ -102,6 +102,27 @@ Revision-la answer-a paakkaama modhalla kelvikku badhil sollunga. Correct ah son
   - Ovvoru client-um thani connections open pannum. PostgreSQL limit (default 100) thaandi error varum
   - Oru client mattum create panni reuse pannanum
 
+## Week 17: Authentication + authorization (Dec 29 test)
+
+- [x] **Authentication vs authorization? `401` vs `403`? `httpOnly`? IDOR fix?**
+  - Correct ah sonnen
+
+- [ ] **Salt na enna?**
+  - `bcrypt.hash()` password-oda serkura random value. Hash-kulla oru part-ah save aagum
+  - `bcrypt.compare()` hash-a maathaadhu, adhe salt-a eduthu check mattum pannum
+  - Rendu per ore password vechaalum vera hash varum
+
+- [ ] **JWT-oda 3 parts?**
+  - Header = algorithm + type (HTTP method illa). Payload = data. Signature = maathala nu proof
+  - Secret token-la irukkaadhu, `.env`-la mattum. Secret = pena, signature = kaiyezhuthu
+
+- [ ] **Access token yen short, refresh token yen long?**
+  - Access token-a server store pannala, cancel panna mudiyaadhu. Adhanala 15 min
+  - Refresh token database-la irukku, cancel panna mudiyum. Adhanala 7 days
+
+- [ ] **`role: "ADMIN"` anuppuna edhu thadukkum?**
+  - Register body-la vandhaa Zod schema (`role`-a edukkaadhu). Token-la maathinaa signature (`401`)
+
 ## Adutha revision-la pannanum (Dec 28-la meedhi vechadhu)
 
 **1. Paakkaama ezhudhanum** (`service/notes.ts` paakkaama, puthu file-la):
