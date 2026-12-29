@@ -7,12 +7,13 @@ import {
   hashRefreshToken,
   REFRESH_TOKEN_MS,
 } from "../utils/refreshToken.js";
+import type { Role } from "../generated/prisma/client.js";
 
-function createAccessToken(userId: number) {
+function createAccessToken(userId: number, role: Role) {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error("JWT_SECRET is missing");
 
-  return jwt.sign({ id: userId }, secret, { expiresIn: "15m" });
+  return jwt.sign({ id: userId, role }, secret, { expiresIn: "15m" });
 }
 
 export async function registerUser(data: {
@@ -54,7 +55,7 @@ export async function loginUser(data: { email: string; password: string }) {
     throw new UnauthorizedError("Invalid email or password");
   }
 
-  const accessToken = createAccessToken(user.id);
+  const accessToken = createAccessToken(user.id, user.role);
 
   const refreshToken = generateRefreshToken();
 
@@ -86,8 +87,11 @@ export async function rotateRefreshToken(oldToken: string) {
   const tokenHash = hashRefreshToken(oldToken);
   const newToken = generateRefreshToken();
 
-  const userId = await prisma.$transaction(async (tx) => {
-    const stored = await tx.refreshToken.findUnique({ where: { tokenHash } });
+  const { userId, role } = await prisma.$transaction(async (tx) => {
+    const stored = await tx.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: { select: { role: true } } },
+    });
     if (!stored) throw new UnauthorizedError("Invalid refresh token");
     // pazhasa cancel: innum cancel aagaadha, expire aagaadha token mattum
 
@@ -106,10 +110,10 @@ export async function rotateRefreshToken(oldToken: string) {
       },
     });
 
-    return stored.userId;
+    return { userId: stored.userId, role: stored.user.role };
   });
 
-  return { accessToken: createAccessToken(userId), refreshToken: newToken };
+  return { accessToken: createAccessToken(userId, role), refreshToken: newToken };
 }
 
 export async function revokeRefreshToken(token: string) {

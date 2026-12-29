@@ -12,6 +12,12 @@ const tagNames = ["react", "node", "work"];
 // Local sample password, same for every seed user
 const passwordHash = await bcrypt.hash("practice123", 12);
 
+await prisma.user.upsert({
+  where: { email: "admin@test.com" },
+  update: {},
+  create: { name: "Admin", email: "admin@test.com", passwordHash, role: "ADMIN" },
+});
+
 for (const [i, userData] of users.entries()) {
   const user = await prisma.user.upsert({
     where: { email: userData.email },

@@ -7,7 +7,7 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export async function getComments(req: Request, res: Response) {
   const { id } = res.locals.params as NoteIdParams;
-  const note = await notesService.findNoteById(id);
+  const note = await notesService.findNoteById(id, req.user!.id);
   if (!note) throw new NotFoundError("Note not found");
 
   const comments = await commentsService.findCommentsByNoteId(id);
@@ -16,10 +16,10 @@ export async function getComments(req: Request, res: Response) {
 
 export async function createComment(req: Request, res: Response) {
   const { id } = res.locals.params as NoteIdParams;
-  const note = await notesService.findNoteById(id);
+  const note = await notesService.findNoteById(id, req.user!.id);
   if (!note) throw new NotFoundError("Note not found");
 
-  const { content, userId } = req.body;
-  const comment = await commentsService.createComment({ content, userId, noteId: id });
+  const { content } = req.body;
+  const comment = await commentsService.createComment({ content, userId: req.user!.id, noteId: id });
   sendSuccess(res, comment, 201);
 }

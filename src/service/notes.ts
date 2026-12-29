@@ -4,11 +4,11 @@ import { prisma } from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { NotFoundError } from "../errors/AppError.js";
 
-export async function findAllNotes(query: ListNotesQuery) {
+export async function findAllNotes(userId: number, query: ListNotesQuery) {
   const { search, tag, page, limit, sort } = query;
   const direction = sort.startsWith("-") ? "desc" : "asc";
 
-  const where: Prisma.NoteWhereInput = {};
+  const where: Prisma.NoteWhereInput = { userId };
 
   if (search) {
     where.OR = [
@@ -32,8 +32,8 @@ export async function findAllNotes(query: ListNotesQuery) {
   return { items, total };
 }
 
-export async function findNoteById(id: number) {
-  return prisma.note.findUnique({ where: { id },
+export async function findNoteById(id: number, userId: number) {
+  return prisma.note.findFirst({ where: { id, userId },
   include: {
     user: {
       select : {
@@ -79,33 +79,31 @@ export async function createNote(data: {
 
 export async function updateNote(
   id: number,
+  userId: number,
   data: { title: string; content: string },
 ) {
-  const existing = await findNoteById(id);
+  const existing = await findNoteById(id, userId);
   if (!existing) return null;
 
-  return prisma.note.update({ where: { id }, data });
+  return prisma.note.update({ where: { id, userId }, data });
 }
 
 export async function patchNote(
   id: number,
+  userId: number,
   data: { title?: string; content?: string },
 ) {
-  const existing = await findNoteById(id);
+  const existing = await findNoteById(id, userId);
   if (!existing) return null;
 
-  return prisma.note.update({ where: { id }, data });
+  return prisma.note.update({ where: { id, userId }, data });
 }
 
-export async function deleteNote(id: number) {
-  // 1. findNoteById vachu note irukkaa nu paarunga
-  // 2. illana false return
-  // 3. await panni delete pannunga
-  // 4. true return
-  const existing = await findNoteById(id);
+export async function deleteNote(id: number, userId: number) {
+  const existing = await findNoteById(id, userId);
   if (!existing) return false;
 
-  await prisma.note.delete({ where: { id } });
+  await prisma.note.delete({ where: { id, userId } });
   return true;
 }
 export async function getNoteByIdFromDb(id: number) {
@@ -114,12 +112,12 @@ export async function getNoteByIdFromDb(id: number) {
   return result.rows[0];
 }
 
-export async function bulkArchiveNotes(ids: number[]) {
+export async function bulkArchiveNotes(ids: number[], userId: number) {
   const uniqueIds = [...new Set(ids)];
 
   return prisma.$transaction(async (tx) => {
     const result = await tx.note.updateMany({
-      where: { id: { in: uniqueIds } },
+      where: { id: { in: uniqueIds }, userId },
       data: { isArchived: true },
     });
 
