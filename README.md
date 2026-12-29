@@ -66,6 +66,25 @@ The seed adds these users for local testing only. The password for all of them i
 | `ravi@test.com` | `USER` |
 | `admin@test.com` | `ADMIN` |
 
+## Tests
+
+The tests use their own database, because they delete all users before each test. They stop if the database name does not end with `_test`.
+
+1. Create the database.
+
+   ```bash
+   docker exec -it notes-postgres createdb -U postgres notes_test
+   ```
+
+2. Copy `.env.test.example` to `.env.test`. Put in your database password and a `JWT_SECRET` of at least 32 characters.
+
+3. Create the tables, then run the tests.
+
+   ```bash
+   npm run test:migrate
+   npm test
+   ```
+
 ## Routes
 
 All paths start with `/api/v1`.

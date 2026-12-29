@@ -46,3 +46,10 @@ Q: Mass assignment na enna? Unga API-la enga vandhirukkalaam?
 A: Request body-la user kudukkura ellaa fields-ayum appadiye database-la save / update panradhu.
    Register-la (role: "ADMIN") and note update-la (userId: 5) vandhirukkalaam.
    Fix: data: req.body podaama, allow panna fields mattum edukkanum.
+
+<!-- Week 18 Day 3: Inniku kelvi -->
+Q: Test-la Prisma-va mock panradhu vs real database, edhu yen?
+A: Integration test-ku real test database (notes_test). Unique, foreign key, transaction rollback ellaam
+   database dhaan pannudhu, mock-la adhu test aagaadhu.
+   Mock fast, database venaam. Database thevai illaadha logic-oda unit test-ku use pannalaam.
+   Example: bulk-archive rollback test-ku real database venum.

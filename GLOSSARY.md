@@ -236,3 +236,10 @@ Broken access control	Permission illaadhavanga data-va access panradhu	User A, U
 Injection	User input code / SQL ah run aagaradhu	Search-la ' OR 1=1 -- → normal text ah dhaan search aaganum
 Mass assignment	Client anuppura ellaa fields-ayum appadiye save panradhu	Register-la role: "ADMIN" anuppi admin aagaradhu
 Dependency vulnerability	Neenga use panra package-la irukkura security problem	npm audit kaattum
+
+## Week 18 Day 3: API testing
+Unit test	Oru function-a mattum test	hashRefreshToken("abc") correct hash tharudhaa
+Integration test	Route + middleware + database serthu test	POST /auth/login → 401
+Supertest	Express app-ku test-la irundhu request anuppura tool	request(app).post("/api/v1/auth/login")
+Test database	Tests-ku mattum thani database	notes_test. Illana tests real data-va delete pannidum
+Test isolation	Oru test innoru test-a affect pannaadhadhu	beforeEach-la users ellaam delete
