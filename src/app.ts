@@ -1,4 +1,4 @@
-import { env } from "./config/env.js";
+import "./config/env.js";
 import express from 'express';
 import notesRouter from './routes/notes.js';
 import cors from 'cors';
@@ -13,9 +13,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { apiLimiter} from "./middleware/rateLimit.js";
 
-const app = express();
- 
-const PORT = env.PORT;
+export const app = express();
 
 app.use(helmet());
 
@@ -52,9 +50,3 @@ app.use((req, res) => {
 });
 
 app.use(errorHandler);
-
-app.listen(PORT, () => {
-    console.log(`Server is running on port http://localhost:${PORT}`);
-});
-
-
