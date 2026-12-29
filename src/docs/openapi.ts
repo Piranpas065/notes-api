@@ -154,7 +154,7 @@ export const openapiSpec = {
     title: "Notes API",
     version: "1.0.0",
     description:
-      "Every success response is `{ success: true, data }`. Every error response is `{ success: false, error: { code, message, details? } }`.",
+      "Every success response is `{ success: true, data }`. Every error response is `{ success: false, error: { code, message, requestId, details? } }`.",
   },
   servers: [{ url: "/api/v1" }],
   tags: [
@@ -692,10 +692,16 @@ export const openapiSpec = {
                   "NOT_FOUND",
                   "CONFLICT",
                   "INVALID_REFERENCE",
+                  "PAYLOAD_TOO_LARGE",
+                  "TOO_MANY_REQUESTS",
                   "INTERNAL_SERVER_ERROR",
                 ],
               },
               message: { type: "string" },
+              requestId: {
+                type: "string",
+                description: "Same value as the X-Request-Id header. Use it to find the request in the logs",
+              },
               details: {
                 type: "object",
                 description: "Only on VALIDATION_ERROR",
