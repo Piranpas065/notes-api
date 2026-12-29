@@ -53,3 +53,9 @@ A: Integration test-ku real test database (notes_test). Unique, foreign key, tra
    database dhaan pannudhu, mock-la adhu test aagaadhu.
    Mock fast, database venaam. Database thevai illaadha logic-oda unit test-ku use pannalaam.
    Example: bulk-archive rollback test-ku real database venum.
+
+<!-- Week 18 Day 4: Inniku kelvi -->
+Q: 100% coverage irundhaa bugs illa nu artham ah?
+A: Illa. Coverage tells you which code was executed, not whether the code behaved correctly.
+   Example: test-la expect() line-a delete pannaalum coverage maaraadhu, aana test bug-a kandupidikkaadhu.
+   Adhanaala code-a break panni, test fail aagudhaa nu paakkanum.
