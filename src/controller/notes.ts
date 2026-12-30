@@ -21,6 +21,11 @@ export async function getNotes(req: Request, res: Response) {
   });
 }
 
+export async function getNoteStats(req: Request, res: Response) {
+  const stats = await notesService.getNoteStats(req.user!.id);
+  sendSuccess(res, stats, 200);
+}
+
 export async function getNoteById(req: Request<{ id: string }>, res: Response) {
  const { id } = res.locals.params as NoteIdParams;
  const note = await notesService.findNoteById(id, req.user!.id);

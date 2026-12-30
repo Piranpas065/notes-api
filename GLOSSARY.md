@@ -265,3 +265,19 @@ Index scan	Index vachu thevaiyaana rows-ku nera pogaradhu	20 notes-ku 20 rows ma
 EXPLAIN ANALYZE	Query-a run panni, epdi thedichu, evlo neram aachu nu kaattum	Before 0.92 ms → after 0.03 ms
 Composite index	Rendu / adhukku mela columns serndha index	@@index([userId, createdAt])
 Leftmost prefix rule	Composite index-la mudhal column query-la irundhaa dhaan nallaa help pannum	(user_id, created_at) index, created_at mattum vachu theda nallaa help pannaadhu
+
+## Week 19 Day 2: Redis caching + queue
+Redis	Data-va memory-la vaikkura fast store	Stats-a Redis-la irundhu edukka sumaar 1 ms
+Cache hit / miss	Cache-la irukku / illa	Mudhal stats call miss, rendaavadhu hit
+Cache-aside	Mudhalla cache paaru; illana database-la eduthu cache-la podu	getNoteStats()
+Cache key	Cache-la data-oda peru. userId kattaayam venum	notes:stats:13. userId illana oru user data innoruthharukku poidum
+TTL	Evlo neram kazhichu cache thaana delete aaganum	60 seconds. Invalidation miss aana TTL kaapaathum
+Invalidation	Data maarinaa pazhaya cache-a udane delete panradhu	Note create aanadhum clearNoteStats(userId)
+Stale data	Pazhasaana, ippo correct illaadha data	Database-la 6 notes, cache-la innum 5
+Queue	Jobs line-la nikkura idam	Hotel-la order cheettu line
+Worker	Queue-la irukkura jobs-a pinnaadi seiyyura thani process	Hotel-la samaiyalkaarar
+
+Slow velai yen queue-ku pogudhu?
+1. Email, thumbnail queue-ku pogum, yen-na adhu mudiyira varaikkum user wait panna thevai illa.
+2. Worker na queue-la irundhu job eduthu pinnaadi seiyyura thani process.
+3. Login queue-ku poga koodadhu, yen-na password correct ah nu user-ku udane badhil venum.
