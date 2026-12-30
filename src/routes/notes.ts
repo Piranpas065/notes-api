@@ -14,6 +14,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.get("/", validateQuery(listNotesQuerySchema), notesController.getNotes);
+router.get("/stats", notesController.getNoteStats);
 router.get("/:id", validateParams(noteIdParamSchema), notesController.getNoteById);
 router.post("/", validate(createNoteSchema),notesController.createNote);
 router.put("/:id", validateParams(noteIdParamSchema), validate(updateNoteSchema), notesController.updateNote);
