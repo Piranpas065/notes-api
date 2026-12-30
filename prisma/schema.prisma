@@ -45,6 +45,7 @@ model Note {
   comments   Comment[]
 
   @@index([userId], map: "idx_notes_user_id")
+  @@index([userId, createdAt], map: "idx_notes_user_id_created_at")
   @@map("notes")
 }
 

@@ -258,3 +258,10 @@ Log level	Mukkiyathuvam: debug, info, warn, error	2xx → info, 4xx → warn, 5x
 Request ID	Ovvoru request-kum unique ID, adhoda logs-a kandupidikka	X-Request-Id header, error.requestId
 Redaction	Logs-la secrets-a maraikkiradhu	"authorization":"[Redacted]"
 Health check	Server nallaa irukkaa nu solra route	GET /health → SELECT 1, database off na 503
+
+## Week 19 Day 1: Indexes
+Sequential scan	Table-la ellaa rows-ayum onnonna padikkiradhu	Index illaama user 13-oda notes theda 1,00,015 rows padichudhu
+Index scan	Index vachu thevaiyaana rows-ku nera pogaradhu	20 notes-ku 20 rows mattum padichudhu
+EXPLAIN ANALYZE	Query-a run panni, epdi thedichu, evlo neram aachu nu kaattum	Before 0.92 ms → after 0.03 ms
+Composite index	Rendu / adhukku mela columns serndha index	@@index([userId, createdAt])
+Leftmost prefix rule	Composite index-la mudhal column query-la irundhaa dhaan nallaa help pannum	(user_id, created_at) index, created_at mattum vachu theda nallaa help pannaadhu
