@@ -281,3 +281,15 @@ Slow velai yen queue-ku pogudhu?
 1. Email, thumbnail queue-ku pogum, yen-na adhu mudiyira varaikkum user wait panna thevai illa.
 2. Worker na queue-la irundhu job eduthu pinnaadi seiyyura thani process.
 3. Login queue-ku poga koodadhu, yen-na password correct ah nu user-ku udane badhil venum.
+
+## Week 19 Day 3: Docker
+Image	App + adhukku thevaiyaanadhellaam serndha package, maaraadhu	notes-api:latest, redis:7. Frozen meal maadhiri
+Container	Run aagura image. Oru image-la irundhu niraya containers seiyyalaam	notes-redis
+Dockerfile	Image epdi build pannanum nu steps	FROM, WORKDIR, COPY, RUN, CMD
+Layer cache	Maaraadha steps-a thirumba build pannaama reuse panradhu	package*.json mudhalla copy → code maarinaalum npm ci thirumba run aagaadhu
+Multi-stage build	Build-ku oru stage, run-ku chinna stage	COPY --from=build /app/dist ./dist. src, tests kadaisi image-la illa
+Docker Compose	Pala containers-a ore command-la start panradhu	docker compose up --build → api, db, redis
+Service name	Compose-la containers oruthara oruthar koopidura peru	Database host db, localhost illa. Container-la localhost na andha container dhaan
+Volume	Container delete aanaalum data irukkura idam	db-data. docker compose down -v pottaa idhuvum delete aagum
+Healthcheck	Service ready aachaa nu adikkadi check panradhu	pg_isready. db healthy aana apram dhaan api start aagum
+.dockerignore	Image-kulla poga koodaadha files list	node_modules, .env*, .git, dist
