@@ -1,4 +1,4 @@
-import "./config/env.js";
+import { env } from "./config/env.js";
 import express from 'express';
 import notesRouter from './routes/notes.js';
 import cors from 'cors';
@@ -16,6 +16,9 @@ import helmet from "helmet";
 import { apiLimiter} from "./middleware/rateLimit.js";
 
 export const app = express();
+
+// How many proxies are in front of the app, so rate limits see the real user IP
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
 app.use(helmet());
 
